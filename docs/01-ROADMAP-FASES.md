@@ -292,3 +292,14 @@ usada (no empate, a que não é toda maiúscula).
 Testes: 100 unitários e 11 e2e com conta descartável (`tests/e2e/
 busca-e-sugestoes.spec.ts`; os 8 novos reprovam no código antigo). O
 Playwright aceita `BASE_URL` para provar o deploy em `fiadoapp.net`.
+
+## Incidente de 30/12/2026 — painel travado no carregamento ✅ PR #33
+
+O painel parava na animação de carregamento para **qualquer conta**, sem erro
+no servidor. O navegador bloqueava os scripts do próprio app pela CSP
+(`strict-dynamic`): só 1 de 14 `<script>` tinha o nonce. O Next 16 tira o
+nonce do header `Content-Security-Policy` da REQUISIÇÃO, e o `proxy.ts` só o
+punha na resposta; o deploy de 18/11 passava nos testes contra `fiadoapp.net`
+e parou em dezembro, sem mudança nossa. Correção (`b99b26f`, igual ao
+`gaveta#63`): a CSP também na requisição, como no guia do Next. Provado em
+`fiadoapp.net`, computador e celular. Guarda: `tests/e2e/csp-nonce.spec.ts`.
