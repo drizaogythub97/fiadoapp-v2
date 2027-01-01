@@ -303,3 +303,31 @@ punha na resposta; o deploy de 18/11 passava nos testes contra `fiadoapp.net`
 e parou em dezembro, sem mudança nossa. Correção (`b99b26f`, igual ao
 `gaveta#63`): a CSP também na requisição, como no guia do Next. Provado em
 `fiadoapp.net`, computador e celular. Guarda: `tests/e2e/csp-nonce.spec.ts`.
+
+## Modo Moderno — painel em blocos (2027-01-01) ⏳ PR #37, aguardando o dono
+
+Terceira opção de modo de exibição, ao lado do Simples e do Minimalista (que
+não mudam), pedida pelo dono depois dos protótipos de layout. É a mesma
+entrega do Gaveta (`gaveta#66`); o registro completo, com as decisões, está
+no roadmap de lá.
+
+- Cookie `fiado_ui_mode=moderno`; constantes em `lib/ui-mode/modos.ts`. No
+  celular o Moderno usa a estrutura do Minimalista (a variante `minimal:`
+  vale para os dois); no computador troca a casca: menu lateral com os
+  nomes, "Buscar tudo" (Ctrl+K: cliente por nome, sobrenome ou referência,
+  ações e telas) e o botão Nova venda. Entrar ou sair dele faz
+  `router.refresh()`.
+- Painel (`app/(app)/dashboard/painel-moderno.tsx`, contas em
+  `lib/painel-moderno.ts`): a busca rápida de cliente continua primeiro; A
+  receber, Vendas ativas, Inadimplentes e Clientes (com "passou do
+  limite"); "Pagas e em aberto" do mês, com a mesma conta da Analytics;
+  maiores saldos; 4 atalhos iguais. Sem migration: as vendas do mês vão no
+  mesmo `Promise.all` das duas RPCs de sempre.
+- Achados de passagem, corrigidos para todos os modos: o X do anúncio do
+  ecossistema tinha 36px (o do Gaveta já tinha 44), "Selecionar todas" do
+  Relatório tinha 27px, e o `*:focus-visible` global desenhava um segundo
+  contorno dentro do campo de busca.
+- Testes: `tests/e2e/modo-moderno.spec.ts` (12: as 16 telas em computador e
+  celular, claro e escuro, com rolagem lateral, alvos de 44px e contraste
+  AA; a escolha da primeira visita; a busca; uma venda de verdade) e, nos
+  unitários, o contraste dos tokens do Moderno e as contas do painel.
