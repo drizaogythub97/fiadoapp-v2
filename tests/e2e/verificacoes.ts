@@ -35,10 +35,20 @@ async function alvosPequenos(page: Page): Promise<string[]> {
           el.closest("label"),
           ...Array.from((el as HTMLInputElement).labels ?? []),
         ].filter((x): x is HTMLLabelElement => x !== null);
-        const altura = Math.max(
+        let altura = Math.max(
           r.height,
           ...rotulos.map((x) => x.getBoundingClientRect().height),
         );
+        // A área de toque pode crescer por um pseudo-elemento absoluto com
+        // margem negativa, sem mexer no layout (`after:-inset-1.5`): o
+        // toque vale na caixa dele.
+        for (const qual of ["::before", "::after"]) {
+          const p = getComputedStyle(el, qual);
+          if (p.content === "none" || p.content === "normal" || p.position !== "absolute") continue;
+          const [topo, baixo] = [parseFloat(p.top), parseFloat(p.bottom)];
+          if (Number.isNaN(topo) || Number.isNaN(baixo)) continue;
+          altura = Math.max(altura, r.height - topo - baixo);
+        }
         if (el.className.includes("sr-only")) return false;
         // Links de texto corrido não são alvos de bloco; a regra de 44px
         // vale para botões e campos.
