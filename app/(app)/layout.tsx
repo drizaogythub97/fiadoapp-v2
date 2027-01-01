@@ -6,6 +6,11 @@ import { AppSwitcher } from "@/components/app/app-switcher";
 import { BottomNav } from "@/components/app/bottom-nav";
 import { LogoutButton } from "@/components/app/logout-button";
 import { ModoChooser } from "@/components/app/modo-chooser";
+import { BuscarTudo } from "@/components/app/moderno/buscar-tudo";
+import {
+  AcaoPrincipal,
+  MenuLateral,
+} from "@/components/app/moderno/menu-lateral";
 import { Toaster } from "@/components/ui/sonner";
 import { marcaDoUsuario } from "@/lib/marca";
 import { createClient, obterUsuario } from "@/lib/supabase/server";
@@ -44,6 +49,67 @@ export default async function AppLayout({
       .maybeSingle(),
   ]);
   const mostrarSwitcher = Boolean(ecoPrefs?.switcher_ativo);
+
+  // Modo Moderno (painel em blocos): menu lateral com os nomes no computador,
+  // busca de tudo no topo e, no celular, a mesma barra de baixo do
+  // Minimalista. As telas são as mesmas dos outros modos.
+  if (uiMode === "moderno") {
+    return (
+      <div className="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <aside className="bg-card border-border sticky top-0 hidden h-screen flex-col gap-5 border-r p-4 lg:flex print:hidden">
+          <Link
+            href="/dashboard"
+            className="text-foreground flex items-center gap-3 px-2 py-1 text-lg font-semibold tracking-tight"
+          >
+            <LogoDaLoja logoUrl={marca.logoUrl} />
+            <span className="truncate">{marca.nome}</span>
+          </Link>
+          <MenuLateral />
+          <div className="mt-auto flex flex-col gap-3">
+            {mostrarSwitcher ? <AppSwitcher /> : null}
+            <p
+              className="text-muted-foreground truncate px-2 text-sm"
+              aria-label="Usuário conectado"
+            >
+              {displayName}
+            </p>
+            <LogoutButton />
+          </div>
+        </aside>
+        <div className="flex min-h-screen min-w-0 flex-col">
+          <header className="bg-background border-border sticky top-0 z-30 border-b print:hidden">
+            <div className="flex h-14 items-center gap-3 px-4 sm:h-16 lg:px-8">
+              <Link
+                href="/dashboard"
+                className="text-foreground flex min-w-0 flex-1 items-center gap-2.5 text-lg font-semibold tracking-tight lg:hidden"
+              >
+                <LogoDaLoja logoUrl={marca.logoUrl} pequena />
+                <span className="truncate">{marca.nome}</span>
+              </Link>
+              <div className="hidden flex-1 lg:block" />
+              <BuscarTudo />
+              <AcaoPrincipal />
+              <div className="hidden items-center gap-2 sm:flex lg:hidden">
+                {mostrarSwitcher ? <AppSwitcher /> : null}
+                <LogoutButton />
+              </div>
+            </div>
+            <div className="hidden sm:block lg:hidden">
+              <AppNav />
+            </div>
+          </header>
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 max-sm:pb-24 lg:px-8 lg:py-6">
+            {children}
+          </main>
+        </div>
+        <BottomNav
+          displayName={displayName ?? ""}
+          mostrarSwitcher={mostrarSwitcher}
+        />
+        <Toaster />
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -90,5 +156,32 @@ export default async function AppLayout({
       {uiMode === null ? <ModoChooser /> : null}
       <Toaster />
     </div>
+  );
+}
+
+/**
+ * A logo pode vir do Storage do Supabase — <img> simples, como nos
+ * comprovantes (sem remotePatterns no next/image).
+ */
+function LogoDaLoja({
+  logoUrl,
+  pequena = false,
+}: {
+  logoUrl: string;
+  pequena?: boolean;
+}) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={logoUrl}
+      alt=""
+      width={40}
+      height={40}
+      className={
+        pequena
+          ? "size-8 shrink-0 rounded-md object-contain"
+          : "size-10 shrink-0 rounded-md object-contain"
+      }
+    />
   );
 }

@@ -56,6 +56,29 @@ const DATA_FMT = new Intl.DateTimeFormat("pt-BR", {
   timeZone: FUSO_LOJA,
 });
 
+const DATA_LONGA_FMT = new Intl.DateTimeFormat("pt-BR", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  timeZone: FUSO_LOJA,
+});
+
+const NOME_MES_FMT = new Intl.DateTimeFormat("pt-BR", {
+  month: "long",
+  timeZone: FUSO_LOJA,
+});
+
+/** "Sexta-feira, 1 de janeiro" no fuso da loja (cabeçalho do painel). */
+export function formatDataLonga(instante: Date = new Date()): string {
+  const texto = DATA_LONGA_FMT.format(instante);
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+/** "janeiro" — o mês de uma data "aaaa-mm-dd" (meio-dia evita pulo de fuso). */
+export function formatNomeMes(iso: string): string {
+  return NOME_MES_FMT.format(new Date(`${iso.slice(0, 10)}T12:00:00Z`));
+}
+
 /** Instante ISO → "16/09/2026, 21:17" no fuso da loja. */
 export function formatDataHoraBR(iso: string): string {
   return DATA_HORA_FMT.format(new Date(iso));

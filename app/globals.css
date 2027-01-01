@@ -3,9 +3,15 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
-/* Modo Minimalista do celular: ativado pelo data-ui-mode no <html> (cookie
-   fiado_ui_mode). Usar sempre combinado com max-sm: — o desktop não muda. */
-@custom-variant minimal (&:is([data-ui-mode="minimalista"] *));
+/* Estrutura compacta do celular: ativada pelo data-ui-mode no <html> (cookie
+   fiado_ui_mode). Usar sempre combinado com max-sm: — ela não mexe no
+   computador. Vale no Minimalista e no Moderno: o Moderno usa a mesma
+   estrutura no celular (barra de baixo, cabeçalho enxuto) com o visual em
+   blocos por cima. */
+@custom-variant minimal (&:is([data-ui-mode="minimalista"] *, [data-ui-mode="moderno"] *));
+
+/* Só o modo Moderno (painel em blocos), no celular e no computador. */
+@custom-variant moderno (&:is([data-ui-mode="moderno"] *));
 
 @theme inline {
   --font-sans: var(--font-inter), system-ui, Arial, sans-serif;
@@ -103,6 +109,76 @@
   --border: #2a2a3d;
   --input: #2a2a3d;
   --ring: #e8624a;
+}
+
+/* Modo Moderno (painel em blocos): fundo neutro, cartões brancos com linha
+   fina e a cor da marca só no que é ação. Os pares de texto passam do AA
+   (#475467 sobre #f5f6f7 dá 6,9:1; sobre branco, 7,6:1). O coral da marca não
+   muda. No escuro (o padrão do FiadoApp), a base é a mesma de hoje. */
+html[data-ui-mode="moderno"] {
+  --background: #f5f6f7;
+  --foreground: #101828;
+  --card: #ffffff;
+  --card-foreground: #101828;
+  --popover: #ffffff;
+  --popover-foreground: #101828;
+  --secondary: #f2f4f7;
+  --secondary-foreground: #101828;
+  --muted: #f2f4f7;
+  --muted-foreground: #475467;
+  --accent: #f2f4f7;
+  --accent-foreground: #101828;
+  --border: #e4e7ec;
+  --input: #d0d5dd;
+  --radius: 0.6667rem;
+  /* Cores de dado, todas derivadas da marca ou cinza: cada tom tem pelo
+     menos 3:1 sobre o cartão, e a legenda traz nome, porcentagem e valor. */
+  --dado-forte: var(--primary);
+  --dado-medio: #c4705f;
+  --dado-neutro: #667085;
+  --dado-claro: #d0d5dd;
+  --dado-vazio: #eaecf0;
+}
+
+html.dark[data-ui-mode="moderno"] {
+  --background: #13131a;
+  --foreground: #f0f0f8;
+  --card: #19192a;
+  --card-foreground: #f0f0f8;
+  --popover: #1e1e2e;
+  --popover-foreground: #f0f0f8;
+  --secondary: #1e1e2e;
+  --secondary-foreground: #f0f0f8;
+  --muted: #1e1e2e;
+  --muted-foreground: #aeaece;
+  --accent: #1e1e2e;
+  --accent-foreground: #f0f0f8;
+  --border: #2a2a3d;
+  --input: #3a3a52;
+  --dado-forte: var(--primary);
+  --dado-medio: #a4503f;
+  --dado-neutro: #9ca3af;
+  --dado-claro: #4b5563;
+  --dado-vazio: #2a2a3d;
+}
+
+/* Números e títulos em letra de dados (Space Grotesk, algarismos de largura
+   fixa): valores alinhados que não "pulam" quando mudam. Só no Moderno; a
+   fonte nem é baixada nos outros modos. */
+html[data-ui-mode="moderno"] :is(h1, h2, .tabular-nums, .font-dados) {
+  font-family: var(--font-dados), var(--font-sans);
+  letter-spacing: -0.01em;
+}
+
+/* A barra de "pagas e em aberto" do painel cresce da esquerda ao abrir. */
+@keyframes pilha-cresce {
+  from {
+    transform: scaleX(0);
+  }
+}
+.pilha-cresce {
+  animation: pilha-cresce 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: left;
 }
 
 html {
