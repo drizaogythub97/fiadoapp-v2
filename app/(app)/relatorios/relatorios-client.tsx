@@ -274,7 +274,9 @@ export function RelatoriosClient({
         ) : (
           <>
             <div className="ring-foreground/10 bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 ring-1">
-              <label className="flex cursor-pointer items-center gap-3 text-base font-medium">
+              {/* Alvo de 44px: o rótulo inteiro marca a caixa; a margem
+                  negativa mantém a altura da faixa como era. */}
+              <label className="-my-2 flex min-h-11 cursor-pointer items-center gap-3 text-base font-medium">
                 <input
                   ref={todasRef}
                   type="checkbox"
