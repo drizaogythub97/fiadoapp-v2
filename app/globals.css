@@ -43,15 +43,16 @@
 
 :root {
   /* Marca FiadoApp: coral #E8624A sobre a estrutura de tokens do Gaveta.
-     O tema claro usa o coral escurecido (#C9503A) como primário para manter
-     contraste AA sobre fundo branco. */
+     O tema claro usa o coral escurecido como primário. Era #C9503A, que com
+     letra branca dá 4,48:1 e fica abaixo do AA (4,5:1); #B4452F dá 5,48:1,
+     no botão e no texto. Os pares ficam conferidos em tests/contraste.test.ts. */
   --background: #ffffff;
   --foreground: #1a1a1a;
   --card: #ffffff;
   --card-foreground: #1a1a1a;
   --popover: #ffffff;
   --popover-foreground: #1a1a1a;
-  --primary: #c9503a;
+  --primary: #b4452f;
   --primary-foreground: #ffffff;
   --secondary: #f7f5f4;
   --secondary-foreground: #1a1a1a;
@@ -67,13 +68,18 @@
   --warning-foreground: #ffffff;
   --border: #d6d3d1;
   --input: #d6d3d1;
-  --ring: #c9503a;
+  --ring: #b4452f;
   --radius: 0.75rem;
 }
 
 .dark {
   /* Tema escuro (PADRÃO do FiadoApp — herdado do v1): superfícies em azul-
-     -arroxeado escuro (#13131A/#19192A/#1E1E2E) e o coral pleno da marca. */
+     -arroxeado escuro (#13131A/#19192A/#1E1E2E) e o coral pleno da marca.
+     Letra branca sobre o coral dava 3,35:1; nenhum coral serve ao mesmo tempo
+     para letra branca (pede escuro) e para texto sobre o fundo escuro (pede
+     claro). Então o coral fica, e a letra dos botões fica quase preta (5,85:1),
+     como já é em sucesso e alerta aqui e no Gaveta. O vermelho também clareou:
+     #EF4444 dava 4,36:1 sobre o popover e 4,49:1 na etiqueta de atraso. */
   --background: #13131a;
   --foreground: #f0f0f8;
   --card: #19192a;
@@ -81,13 +87,13 @@
   --popover: #1e1e2e;
   --popover-foreground: #f0f0f8;
   --primary: #e8624a;
-  --primary-foreground: #ffffff;
+  --primary-foreground: #0a0c10;
   --secondary: #1e1e2e;
   --secondary-foreground: #f0f0f8;
   --muted: #1e1e2e;
   --muted-foreground: #aeaece;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
+  --destructive: #f87171;
+  --destructive-foreground: #0a0c10;
   --accent: #1e1e2e;
   --accent-foreground: #f0f0f8;
   --success: #22c55e;
