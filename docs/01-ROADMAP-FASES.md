@@ -304,7 +304,7 @@ e parou em dezembro, sem mudança nossa. Correção (`b99b26f`, igual ao
 `gaveta#63`): a CSP também na requisição, como no guia do Next. Provado em
 `fiadoapp.net`, computador e celular. Guarda: `tests/e2e/csp-nonce.spec.ts`.
 
-## Modo Moderno — painel em blocos (2027-01-01) ⏳ PR #37, aguardando o dono
+## Modo Moderno — painel em blocos (2027-01-01) ✅ mesclado em 02/01/2027 (PR #37, `d0a8334`)
 
 Terceira opção de modo de exibição, ao lado do Simples e do Minimalista (que
 não mudam), pedida pelo dono depois dos protótipos de layout. É a mesma
@@ -344,3 +344,9 @@ no roadmap de lá.
   Nova venda e os formulários em cartões, Relatórios e Analytics em blocos,
   Configurações em lista. Sem migration. Testes novos no mesmo arquivo:
   clientes, cliente, vendas e inadimplentes no Moderno (16 ao todo).
+- **Pendente (02/01/2027):** o deploy de produção reaproveitou o cache de
+  build e publicou o CSS ANTIGO (o Moderno em fiadoapp.net aparece sem o
+  estilo novo; no celular some a barra de baixo). Refazer o deploy sem o
+  cache e conferir — passo a passo e o levantamento do que ainda falta
+  adequar no `docs/15-MODERNO-PENDENCIAS.md` do Gaveta. O PR #38 (teste que
+  espera o React montar) entra depois disso.
