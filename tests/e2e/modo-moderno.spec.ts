@@ -138,10 +138,18 @@ async function foto(page: Page, nome: string) {
   await page.screenshot({ path: destino, fullPage: true });
 }
 
-/** Abre a tela e espera o conteúdo (não o carregando) aparecer. */
+/**
+ * Abre a tela, espera o conteúdo (não o carregando) aparecer e o React
+ * montar a página. Sem esperar a montagem, contra a produção (mais lenta que
+ * o local) o teste apertava Ctrl+K antes de o atalho existir.
+ */
 async function abrir(page: Page, rota: string) {
   await page.goto(rota);
   await expect(page.locator("main h1").first()).toBeVisible();
+  await page.waitForFunction(() => {
+    const main = document.querySelector("main");
+    return !!main && Object.keys(main).some((chave) => chave.startsWith("__react"));
+  });
 }
 
 async function alturas(itens: ReturnType<Page["locator"]>) {
