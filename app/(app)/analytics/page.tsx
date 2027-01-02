@@ -1,3 +1,5 @@
+import { Cabecalho } from "@/components/app/moderno/pecas";
+import { getUiModeFromCookie } from "@/lib/ui-mode/cookie";
 import { createClient } from "@/lib/supabase/server";
 import type { VendaAnalytics } from "@/lib/analytics";
 import type { VendaStatus } from "@/lib/types/fiado";
@@ -48,16 +50,22 @@ export default async function AnalyticsPage() {
     }),
   );
 
+  const moderno = (await getUiModeFromCookie()) === "moderno";
+
   return (
-    <section className="minimal:max-sm:gap-4 flex flex-col gap-6">
-      <header>
-        <h1 className="minimal:max-sm:text-xl text-3xl font-bold tracking-tight">
-          Analytics
-        </h1>
-        <p className="minimal:max-sm:text-sm text-muted-foreground mt-1 text-lg">
-          Acompanhe o desempenho das suas vendas no período.
-        </p>
-      </header>
+    <section className={moderno ? "flex flex-col gap-3.5" : "minimal:max-sm:gap-4 flex flex-col gap-6"}>
+      {moderno ? (
+        <Cabecalho titulo="Analytics" sub="Como o fiado andou no período." />
+      ) : (
+        <header>
+          <h1 className="minimal:max-sm:text-xl text-3xl font-bold tracking-tight">
+            Analytics
+          </h1>
+          <p className="minimal:max-sm:text-sm text-muted-foreground mt-1 text-lg">
+            Acompanhe o desempenho das suas vendas no período.
+          </p>
+        </header>
+      )}
 
       {error ? (
         <p role="alert" className="text-destructive text-base">

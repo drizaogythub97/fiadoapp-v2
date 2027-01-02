@@ -17,7 +17,7 @@ const botao = readFileSync(path.join(raiz, "components/ui/button.tsx"), "utf8");
 
 type Tema = Record<string, string>;
 
-function lerTema(seletor: ":root" | ".dark"): Tema {
+function lerTema(seletor: string): Tema {
   const inicio = css.indexOf(`${seletor} {`);
   if (inicio < 0) throw new Error(`Bloco ${seletor} não encontrado`);
   const bloco = css.slice(inicio, css.indexOf("}", inicio));
@@ -132,4 +132,48 @@ describe("contraste das cores do tema (AA, 4,5:1)", () => {
     expect(contraste("#ffffff", "#c9503a")).toBeLessThan(MINIMO_AA);
     expect(contraste("#ffffff", "#e8624a")).toBeLessThan(MINIMO_AA);
   });
+});
+
+// O modo Moderno troca o fundo e os cartões (cinza-claro com cartão branco no
+// claro) e põe cores de dado nos gráficos. Os tokens dele valem por cima do
+// tema; o par precisa passar do mesmo jeito.
+describe("contraste do modo Moderno (AA, 4,5:1; gráfico, 3:1)", () => {
+  const modernos = {
+    claro: { ...temas.claro, ...lerTema('html[data-ui-mode="moderno"]') },
+    escuro: { ...temas.escuro, ...lerTema('html.dark[data-ui-mode="moderno"]') },
+  } as const;
+
+  for (const [nome, t] of Object.entries(modernos)) {
+    // --dado-forte é a própria cor da marca (var(--primary)).
+    const dadoForte = t["dado-forte"] ?? t["primary"];
+    const texto: Array<[string, string, string]> = [
+      ["texto comum", t["foreground"], t["background"]],
+      ["texto no cartão", t["card-foreground"], t["card"]],
+      ["texto de apoio", t["muted-foreground"], t["background"]],
+      ["texto de apoio no cartão", t["muted-foreground"], t["card"]],
+      ["texto de apoio em fundo cinza", t["muted-foreground"], t["muted"]],
+      ["texto na cor da marca no cartão", t["primary"], t["card"]],
+      ["item ativo do menu lateral (fundo a 10% no cartão)", t["primary"], sobre(t["primary"], t["card"], 0.1)],
+      ["botão principal", t["primary-foreground"], t["primary"]],
+      ["vermelho de atraso no cartão", t["destructive"], t["card"]],
+      ["laranja de limite no cartão", t["warning"], t["card"]],
+    ];
+    for (const [rotulo, frente, fundo] of texto) {
+      it(`Moderno ${nome}: ${rotulo} (${frente} sobre ${fundo})`, () => {
+        expect(frente, `token ausente em ${rotulo}`).toMatch(/^#[0-9a-f]{6}$/);
+        expect(fundo, `token ausente em ${rotulo}`).toMatch(/^#[0-9a-f]{6}$/);
+        expect(contraste(frente, fundo)).toBeGreaterThanOrEqual(MINIMO_AA);
+      });
+    }
+    // Barras: parte de gráfico pede 3:1 contra o cartão (WCAG 1.4.11).
+    for (const [rotulo, cor] of [
+      ["barra em aberto", dadoForte],
+      ["barra paga", t["dado-neutro"]],
+    ] as const) {
+      it(`Moderno ${nome}: ${rotulo} se destaca do cartão (${cor})`, () => {
+        expect(cor).toMatch(/^#[0-9a-f]{6}$/);
+        expect(contraste(cor, t["card"])).toBeGreaterThanOrEqual(3);
+      });
+    }
+  }
 });

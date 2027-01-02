@@ -1,4 +1,6 @@
+import { Cabecalho } from "@/components/app/moderno/pecas";
 import { createClient, obterUsuario } from "@/lib/supabase/server";
+import { getUiModeFromCookie } from "@/lib/ui-mode/cookie";
 import type { VendaRelatorio } from "@/lib/relatorio";
 import type { ItemVenda, VendaStatus } from "@/lib/types/fiado";
 
@@ -58,16 +60,24 @@ export default async function RelatoriosPage() {
     }),
   );
 
+  const moderno = (await getUiModeFromCookie()) === "moderno";
+
   return (
-    <section className="minimal:max-sm:gap-4 flex flex-col gap-6">
-      <header className="print:hidden">
-        <h1 className="minimal:max-sm:text-xl text-3xl font-bold tracking-tight">
-          Relatórios
-        </h1>
-        <p className="minimal:max-sm:text-sm text-muted-foreground mt-1 text-lg">
-          Filtre, imprima e exporte suas vendas.
-        </p>
-      </header>
+    <section className={moderno ? "flex flex-col gap-3.5" : "minimal:max-sm:gap-4 flex flex-col gap-6"}>
+      {moderno ? (
+        <div className="print:hidden">
+          <Cabecalho titulo="Relatórios" sub="Filtre, marque as vendas e exporte ou imprima." />
+        </div>
+      ) : (
+        <header className="print:hidden">
+          <h1 className="minimal:max-sm:text-xl text-3xl font-bold tracking-tight">
+            Relatórios
+          </h1>
+          <p className="minimal:max-sm:text-sm text-muted-foreground mt-1 text-lg">
+            Filtre, imprima e exporte suas vendas.
+          </p>
+        </header>
+      )}
 
       {error ? (
         <p role="alert" className="text-destructive text-base">

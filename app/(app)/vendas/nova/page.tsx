@@ -1,3 +1,5 @@
+import { Cabecalho } from "@/components/app/moderno/pecas";
+import { getUiModeFromCookie } from "@/lib/ui-mode/cookie";
 import { sugestoesSemRepeticao } from "@/lib/busca";
 import { createClient } from "@/lib/supabase/server";
 import type { ClienteComSaldo } from "@/lib/types/fiado";
@@ -56,15 +58,23 @@ export default async function NovaVendaPage({
   const sugestoes = sugestoesSemRepeticao(descricoes);
 
   return (
-    <section className="minimal:max-sm:gap-4 flex flex-col gap-6">
-      <header>
-        <h1 className="minimal:max-sm:text-xl text-3xl font-bold tracking-tight">
-          Nova venda
-        </h1>
-        <p className="minimal:max-sm:text-sm text-muted-foreground mt-1 text-lg">
-          Registre uma venda fiado para um cliente.
-        </p>
-      </header>
+    <section className="minimal:max-sm:gap-4 moderno:gap-3.5 flex flex-col gap-6">
+      {(await getUiModeFromCookie()) === "moderno" ? (
+        <Cabecalho
+          titulo="Nova venda"
+          sub="Anote a compra a prazo. O vencimento já vem em 30 dias."
+          voltar={{ href: cliente ? `/clientes/${cliente}` : "/vendas", rotulo: cliente ? "Cliente" : "Vendas" }}
+        />
+      ) : (
+        <header>
+          <h1 className="minimal:max-sm:text-xl text-3xl font-bold tracking-tight">
+            Nova venda
+          </h1>
+          <p className="minimal:max-sm:text-sm text-muted-foreground mt-1 text-lg">
+            Registre uma venda fiado para um cliente.
+          </p>
+        </header>
+      )}
 
       <VendaForm
         clientes={clientes}

@@ -10,12 +10,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { formatBRL } from "@/lib/format";
+import { formatBRL, hojeISO } from "@/lib/format";
 import { createClient, obterUsuario } from "@/lib/supabase/server";
 import type { ClienteComSaldo, ResumoDashboard } from "@/lib/types/fiado";
+import { getUiModeFromCookie } from "@/lib/ui-mode/cookie";
 import { cn } from "@/lib/utils";
 
 import { DashboardSearch } from "./dashboard-search";
+import { PainelModerno } from "./painel-moderno";
 
 export const metadata = {
   title: "Painel",
@@ -28,10 +30,23 @@ export default async function DashboardPage() {
   const supabase = await createClient();
   const user = await obterUsuario();
 
-  const [{ data: resumoData }, { data: clientesData }] = await Promise.all([
-    supabase.rpc("fiado_resumo_dashboard"),
-    supabase.rpc("fiado_clientes_com_saldo"),
-  ]);
+  // O modo Moderno (painel em blocos) mostra também as vendas do mês: vão
+  // JUNTO com as outras consultas, sem uma ida a mais ao banco em série.
+  const moderno = (await getUiModeFromCookie()) === "moderno";
+  const hoje = hojeISO();
+
+  const [{ data: resumoData }, { data: clientesData }, vendasDoMes] =
+    await Promise.all([
+      supabase.rpc("fiado_resumo_dashboard"),
+      supabase.rpc("fiado_clientes_com_saldo"),
+      moderno
+        ? supabase
+            .from("fiado_vendas")
+            .select("valor_total, valor_pago")
+            .gte("data_compra", `${hoje.slice(0, 8)}01`)
+            .lte("data_compra", hoje)
+        : null,
+    ]);
 
   const resumo = (
     Array.isArray(resumoData) ? resumoData[0] : resumoData
@@ -48,6 +63,19 @@ export default async function DashboardPage() {
     user?.email ??
     ""
   ).split(/[\s@]/)[0];
+
+  if (moderno) {
+    return (
+      <PainelModerno
+        resumo={resumo}
+        clientes={(clientesData ?? []) as ClienteComSaldo[]}
+        vendasDoMes={vendasDoMes?.data ?? []}
+        hoje={hoje}
+        saudacao={firstName}
+        mostrarAnuncio={mostrarAnuncio}
+      />
+    );
+  }
 
   const semInadimplentes = (resumo?.clientes_inadimplentes ?? 0) === 0;
 

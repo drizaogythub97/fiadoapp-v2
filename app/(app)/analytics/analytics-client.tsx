@@ -60,12 +60,12 @@ export function AnalyticsClient({ vendas }: { vendas: VendaAnalytics[] }) {
       : 0;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="moderno:gap-3.5 flex flex-col gap-5">
       {/* ── FILTRO DE PERÍODO (uma linha acima de tudo que ele afeta) ── */}
       <div className="flex flex-col gap-4">
         <div className="grid gap-4 sm:grid-cols-2 lg:max-w-lg">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="analytics-de" className="text-base">
+            <Label htmlFor="analytics-de" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
               De
             </Label>
             <Input
@@ -80,7 +80,7 @@ export function AnalyticsClient({ vendas }: { vendas: VendaAnalytics[] }) {
             />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="analytics-ate" className="text-base">
+            <Label htmlFor="analytics-ate" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
               Até
             </Label>
             <Input
@@ -122,16 +122,16 @@ export function AnalyticsClient({ vendas }: { vendas: VendaAnalytics[] }) {
         {kpis.map((kpi) => (
           <div
             key={kpi.rotulo}
-            className="ring-foreground/10 bg-card rounded-xl px-4 py-3 ring-1"
+            className="ring-foreground/10 bg-card moderno:p-4 rounded-xl px-4 py-3 ring-1"
           >
-            <dt className="text-muted-foreground text-sm">{kpi.rotulo}</dt>
-            <dd className="text-xl font-bold tracking-tight">{kpi.valor}</dd>
+            <dt className="text-muted-foreground moderno:font-semibold text-sm">{kpi.rotulo}</dt>
+            <dd className="moderno:font-dados moderno:text-[1.5rem] moderno:tabular-nums text-xl font-bold tracking-tight">{kpi.valor}</dd>
           </div>
         ))}
       </dl>
 
       {resumo.vendas === 0 ? (
-        <div className="bg-muted/40 flex flex-col items-center gap-3 rounded-xl p-10 text-center">
+        <div className="bg-muted/40 moderno:rounded-2xl moderno:bg-card moderno:ring-1 moderno:ring-border flex flex-col items-center gap-3 rounded-xl p-10 text-center">
           <ChartNoAxesColumn
             aria-hidden="true"
             className="text-muted-foreground size-10"
@@ -223,12 +223,12 @@ export function AnalyticsClient({ vendas }: { vendas: VendaAnalytics[] }) {
                 >
                   {resumo.recebido > 0 ? (
                     <div
-                      className="bg-success rounded-l-full"
+                      className="bg-success moderno:bg-[var(--dado-neutro)] rounded-l-full"
                       style={{ width: `${pctRecebido}%` }}
                     />
                   ) : null}
                   {resumo.emAberto > 0 ? (
-                    <div className="bg-destructive flex-1 rounded-r-full" />
+                    <div className="bg-destructive moderno:bg-[var(--dado-forte)] flex-1 rounded-r-full" />
                   ) : null}
                 </div>
 
@@ -236,7 +236,7 @@ export function AnalyticsClient({ vendas }: { vendas: VendaAnalytics[] }) {
                   <div className="flex items-center gap-3">
                     <span
                       aria-hidden="true"
-                      className="bg-success size-3 shrink-0 rounded-full"
+                      className="bg-success moderno:bg-[var(--dado-neutro)] moderno:rounded-[3px] size-3 shrink-0 rounded-full"
                     />
                     <dt className="text-base">Recebido</dt>
                     <dd className="ml-auto text-right">
@@ -254,7 +254,7 @@ export function AnalyticsClient({ vendas }: { vendas: VendaAnalytics[] }) {
                   <div className="flex items-center gap-3">
                     <span
                       aria-hidden="true"
-                      className="bg-destructive size-3 shrink-0 rounded-full"
+                      className="bg-destructive moderno:bg-[var(--dado-forte)] moderno:rounded-[3px] size-3 shrink-0 rounded-full"
                     />
                     <dt className="text-base">Em aberto</dt>
                     <dd className="ml-auto text-right">

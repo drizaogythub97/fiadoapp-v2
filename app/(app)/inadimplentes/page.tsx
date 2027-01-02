@@ -1,10 +1,13 @@
 import { CheckCircle2, Clock, MessageCircle } from "lucide-react";
 import Link from "next/link";
 
+import { m as estilo } from "@/components/app/moderno/estilos";
+import { Avatar, Cabecalho, Vazio } from "@/components/app/moderno/pecas";
 import { buttonVariants } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 import { formatBRL, formatTelefone, hojeISO } from "@/lib/format";
 import type { ClienteResumo, Venda } from "@/lib/types/fiado";
+import { getUiModeFromCookie } from "@/lib/ui-mode/cookie";
 import { cn } from "@/lib/utils";
 import { diasDeAtraso, linkCobrancaWhatsApp } from "@/lib/whatsapp";
 
@@ -61,6 +64,70 @@ export default async function InadimplentesPage() {
     (a, b) => b.diasAtraso - a.diasAtraso,
   );
   const totalGeral = inadimplentes.reduce((s, i) => s + i.totalDevido, 0);
+
+  // Moderno: "Atrasos" do protótipo, numa lista só com o Cobrar em cada linha.
+  if ((await getUiModeFromCookie()) === "moderno") {
+    return (
+      <section className="flex flex-col gap-3.5">
+        <Cabecalho
+          titulo="Inadimplentes"
+          sub={
+            inadimplentes.length === 0
+              ? "Ninguém com pagamento atrasado."
+              : `${inadimplentes.length} ${inadimplentes.length === 1 ? "cliente com pagamento atrasado" : "clientes com pagamento atrasado"} · ${formatBRL(totalGeral)} devidos`
+          }
+        />
+        {error ? (
+          <p role="alert" className="text-destructive text-base">
+            Não foi possível carregar os inadimplentes. Tente recarregar a página.
+          </p>
+        ) : inadimplentes.length === 0 ? (
+          <div className={estilo.bloco}>
+            <Vazio Icone={CheckCircle2}>
+              <p className="text-foreground font-semibold">Nenhuma inadimplência encontrada!</p>
+              <p>Todos os clientes estão em dia.</p>
+            </Vazio>
+          </div>
+        ) : (
+          <ul className={estilo.lista}>
+            {inadimplentes.map(({ cliente, vendasVencidas, totalDevido, diasAtraso }) => {
+              const nome = cliente.sobrenome ? `${cliente.nome} ${cliente.sobrenome}` : cliente.nome;
+              const whatsapp = linkCobrancaWhatsApp({
+                nome: cliente.nome,
+                telefone: cliente.telefone,
+                valorEmAberto: totalDevido,
+                diasAtraso,
+              });
+              return (
+                <li key={cliente.id} className="flex items-center gap-3 py-2.5 pr-3 pl-4">
+                  <Link href={`/clientes/${cliente.id}`} className="flex min-h-11 min-w-0 flex-1 items-center gap-3">
+                    <Avatar nome={nome} />
+                    <span className="flex min-w-0 flex-col">
+                      <span className={estilo.itemTitulo}>{nome}</span>
+                      <span className={estilo.itemSub}>
+                        {[cliente.referencia, `${diasAtraso} ${diasAtraso === 1 ? "dia" : "dias"} de atraso`, vendasVencidas > 1 ? `${vendasVencidas} vendas vencidas` : null]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    </span>
+                  </Link>
+                  <span className="flex shrink-0 flex-col items-end gap-1.5">
+                    <span className={cn(estilo.valor, "text-tom-perigo")}>{formatBRL(totalDevido)}</span>
+                    {whatsapp ? (
+                      <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={cn(estilo.botao, "px-3")}>
+                        <MessageCircle aria-hidden="true" />
+                        Cobrar
+                      </a>
+                    ) : null}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className="minimal:max-sm:gap-4 flex flex-col gap-6">

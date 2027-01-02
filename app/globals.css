@@ -3,9 +3,15 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
-/* Modo Minimalista do celular: ativado pelo data-ui-mode no <html> (cookie
-   fiado_ui_mode). Usar sempre combinado com max-sm: — o desktop não muda. */
-@custom-variant minimal (&:is([data-ui-mode="minimalista"] *));
+/* Estrutura compacta do celular: ativada pelo data-ui-mode no <html> (cookie
+   fiado_ui_mode). Usar sempre combinado com max-sm: — ela não mexe no
+   computador. Vale no Minimalista e no Moderno: o Moderno usa a mesma
+   estrutura no celular (barra de baixo, cabeçalho enxuto) com o visual em
+   blocos por cima. */
+@custom-variant minimal (&:is([data-ui-mode="minimalista"] *, [data-ui-mode="moderno"] *));
+
+/* Só o modo Moderno (painel em blocos), no celular e no computador. */
+@custom-variant moderno (&:is([data-ui-mode="moderno"] *));
 
 @theme inline {
   --font-sans: var(--font-inter), system-ui, Arial, sans-serif;
@@ -34,6 +40,24 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  /* Tons do Moderno (definidos só em html[data-ui-mode="moderno"]). */
+  --color-tom-ok: var(--tom-ok);
+  --color-tom-ok-fundo: var(--tom-ok-fundo);
+  --color-tom-ok-linha: var(--tom-ok-linha);
+  --color-tom-aviso: var(--tom-aviso);
+  --color-tom-aviso-fundo: var(--tom-aviso-fundo);
+  --color-tom-aviso-linha: var(--tom-aviso-linha);
+  --color-tom-perigo: var(--tom-perigo);
+  --color-tom-perigo-fundo: var(--tom-perigo-fundo);
+  --color-tom-perigo-linha: var(--tom-perigo-linha);
+  --color-tom-info: var(--tom-info);
+  --color-tom-info-fundo: var(--tom-info-fundo);
+  --color-tom-info-linha: var(--tom-info-linha);
+  --color-trilho: var(--trilho);
+  --color-marca-fundo: var(--marca-fundo);
+  --color-marca-texto: var(--marca-texto);
+  --color-marca-linha: var(--marca-linha);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -105,9 +129,148 @@
   --ring: #e8624a;
 }
 
+/* Modo Moderno (painel em blocos): fundo neutro, cartões brancos com linha
+   fina e a cor da marca só no que é ação. Os pares de texto passam do AA
+   (#475467 sobre #f5f6f7 dá 6,9:1; sobre branco, 7,6:1). O coral da marca não
+   muda. No escuro (o padrão do FiadoApp), a base é a mesma de hoje. */
+html[data-ui-mode="moderno"] {
+  --background: #f5f6f7;
+  --foreground: #101828;
+  --card: #ffffff;
+  --card-foreground: #101828;
+  --popover: #ffffff;
+  --popover-foreground: #101828;
+  --secondary: #f2f4f7;
+  --secondary-foreground: #101828;
+  --muted: #f2f4f7;
+  --muted-foreground: #475467;
+  --accent: #f2f4f7;
+  --accent-foreground: #101828;
+  --border: #e4e7ec;
+  --input: #d0d5dd;
+  --radius: 0.6667rem;
+  /* Cores de dado, todas derivadas da marca ou cinza: cada tom tem pelo
+     menos 3:1 sobre o cartão, e a legenda traz nome, porcentagem e valor. */
+  --dado-forte: var(--primary);
+  --dado-medio: #c4705f;
+  --dado-neutro: #667085;
+  --dado-claro: #d0d5dd;
+  --dado-vazio: #eaecf0;
+}
+
+html.dark[data-ui-mode="moderno"] {
+  --background: #13131a;
+  --foreground: #f0f0f8;
+  --card: #19192a;
+  --card-foreground: #f0f0f8;
+  --popover: #1e1e2e;
+  --popover-foreground: #f0f0f8;
+  --secondary: #1e1e2e;
+  --secondary-foreground: #f0f0f8;
+  --muted: #1e1e2e;
+  --muted-foreground: #aeaece;
+  --accent: #1e1e2e;
+  --accent-foreground: #f0f0f8;
+  --border: #2a2a3d;
+  --input: #3a3a52;
+  --dado-forte: var(--primary);
+  --dado-medio: #a4503f;
+  --dado-neutro: #9ca3af;
+  --dado-claro: #4b5563;
+  --dado-vazio: #2a2a3d;
+}
+
+/* Etiquetas de situação e trilho dos segmentados do Moderno (os mesmos tons
+   do protótipo e do Gaveta; a marca, no coral do FiadoApp). Cada par
+   texto/fundo passa do AA. Só as telas do Moderno usam estas cores. */
+html[data-ui-mode="moderno"] {
+  --tom-ok: #067647;
+  --tom-ok-fundo: #ecfdf3;
+  --tom-ok-linha: #abefc6;
+  --tom-aviso: #b54708;
+  --tom-aviso-fundo: #fffaeb;
+  --tom-aviso-linha: #fedf89;
+  --tom-perigo: #b42318;
+  --tom-perigo-fundo: #fef3f2;
+  --tom-perigo-linha: #fecdca;
+  --tom-info: #344054;
+  --tom-info-fundo: #f2f4f7;
+  --tom-info-linha: #e4e7ec;
+  --trilho: #eaecf0;
+  --marca-fundo: #fbedea;
+  --marca-texto: #b4452f;
+  --marca-linha: #f3c9c0;
+}
+
+html.dark[data-ui-mode="moderno"] {
+  --tom-ok: #7fd6a1;
+  --tom-ok-fundo: #1c3a2a;
+  --tom-ok-linha: #2d6a47;
+  --tom-aviso: #fdb022;
+  --tom-aviso-fundo: #3a2a12;
+  --tom-aviso-linha: #5c4416;
+  --tom-perigo: #f97066;
+  --tom-perigo-fundo: #3b1c1c;
+  --tom-perigo-linha: #5c2626;
+  --tom-info: #c8d1dc;
+  --tom-info-fundo: #1f2733;
+  --tom-info-linha: #344054;
+  --trilho: #2a2a3d;
+  --marca-fundo: #3a2230;
+  --marca-texto: #ffb4a3;
+  --marca-linha: #6b3327;
+}
+
+/* Números e títulos em letra de dados (Space Grotesk, algarismos de largura
+   fixa): valores alinhados que não "pulam" quando mudam. Só no Moderno; a
+   fonte nem é baixada nos outros modos. */
+html[data-ui-mode="moderno"] :is(h1, h2, .tabular-nums, .font-dados) {
+  font-family: var(--font-dados), var(--font-sans);
+  letter-spacing: -0.01em;
+}
+
+/* A barra de "pagas e em aberto" do painel cresce da esquerda ao abrir. */
+@keyframes pilha-cresce {
+  from {
+    transform: scaleX(0);
+  }
+}
+.pilha-cresce {
+  animation: pilha-cresce 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transform-origin: left;
+}
+
 html {
   /* Base 18px respeitando o zoom do usuario (1rem = 18px quando padrao do browser e 16px). */
   font-size: 112.5%;
+}
+
+/* Moderno: letra base igual à do navegador (16 px no padrão, e maior para
+   quem aumentou a letra do aparelho), a mesma do protótipo aprovado pelo
+   dono. As medidas em rem acompanham; por isso os alvos de toque do
+   Moderno usam min-h-11 (44 px) e não h-10. Os outros modos seguem com 18 px. */
+html[data-ui-mode="moderno"] {
+  font-size: 100%;
+}
+
+/* Moderno nas telas de formulário, que usam as mesmas peças dos outros
+   modos: o cartão (anel de 10% + fundo do cartão) ganha o raio de 16 px e a
+   linha fina do protótipo, as listas suspensas o raio de 12 px e o fundo do
+   cartão, e o título da página o peso dele. Fora das camadas do Tailwind de
+   propósito (valem sobre as classes de cada tela) e só no Moderno. */
+html[data-ui-mode="moderno"] main :is(.bg-card.ring-foreground\/10) {
+  border-radius: 1rem;
+  --tw-ring-color: var(--border);
+}
+
+html[data-ui-mode="moderno"] main select {
+  border-radius: 0.75rem;
+  background-color: var(--card);
+}
+
+html[data-ui-mode="moderno"] main h1 {
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 body {

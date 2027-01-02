@@ -11,11 +11,27 @@ import type { VendaOrigem } from "@/lib/types/fiado";
 export function VendaOrigemBadge({
   origem,
   className,
+  curto = false,
 }: {
   origem: VendaOrigem;
   className?: string;
+  /** Modo Moderno: etiqueta branca e curta ("Gaveta"), como no protótipo. */
+  curto?: boolean;
 }) {
   if (origem !== "gaveta") return null;
+  if (curto) {
+    return (
+      <span
+        className={`bg-card text-foreground ring-input inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[0.78125rem] leading-5 font-semibold whitespace-nowrap ring-1 ring-inset ${className ?? ""}`}
+        aria-label="Registrada no Gaveta"
+      >
+        <span className="inline-flex size-3.5 items-center justify-center rounded-[3px] bg-white p-px">
+          <Image src="/gaveta-logo.png" alt="" width={14} height={14} className="size-full object-contain" />
+        </span>
+        Gaveta
+      </span>
+    );
+  }
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-900 dark:bg-emerald-500/15 dark:text-emerald-300 ${className ?? ""}`}

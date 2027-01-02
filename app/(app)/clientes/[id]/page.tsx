@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { hojeISO } from "@/lib/format";
 import type { ClienteResumo, Venda } from "@/lib/types/fiado";
+import { getUiModeFromCookie } from "@/lib/ui-mode/cookie";
 
 import { ClienteDetalheClient } from "./cliente-detalhe-client";
 
@@ -60,6 +61,7 @@ export default async function ClienteDetalhePage({
       vendasAbertas={abertas}
       totalPagas={totalPagas}
       hoje={hojeISO()}
+      moderno={(await getUiModeFromCookie()) === "moderno"}
     />
   );
 }

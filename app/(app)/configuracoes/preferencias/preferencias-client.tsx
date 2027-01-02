@@ -1,6 +1,15 @@
 "use client";
 
-import { LayoutGrid, Moon, Search, Smartphone, Sun, X } from "lucide-react";
+import {
+  LayoutDashboard,
+  LayoutGrid,
+  Moon,
+  Search,
+  Smartphone,
+  Sun,
+  X,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
@@ -16,17 +25,27 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { sugerirPorBusca, textoDoCliente } from "@/lib/busca";
 import { formatBRL } from "@/lib/format";
+import {
+  gravarModoNoNavegador,
+  trocaPedeServidor,
+  type UiMode,
+} from "@/lib/ui-mode/modos";
+import { cn } from "@/lib/utils";
 import type { ClienteComSaldo } from "@/lib/types/fiado";
 
 import { salvarLimiteCliente, salvarLimitePadrao } from "./actions";
 import { MarcaSection } from "./marca-section";
 
 type Tema = "light" | "dark";
-// Mesmo valor de lib/ui-mode/cookie.ts (não importável aqui: next/headers).
-type ModoUi = "simples" | "minimalista";
+type ModoUi = UiMode;
 
 /** Valor inicial dos inputs de limite: número → "500.00"-like sem R$. */
 const limiteParaInput = (v: number | null) => (v === null ? "" : String(v));
+
+/** Botões do tema como segmentado, só no Moderno. */
+const SEG_ATIVO =
+  "moderno:bg-card moderno:text-foreground moderno:shadow-[0_1px_2px_rgb(16_24_40/0.18)] moderno:ring-1 moderno:ring-border moderno:hover:bg-card";
+const SEG = "moderno:bg-transparent moderno:text-muted-foreground moderno:hover:text-foreground";
 
 export function PreferenciasClient({
   temaInicial,
@@ -47,6 +66,8 @@ export function PreferenciasClient({
 }) {
   const [tema, setTema] = useState<Tema>(temaInicial);
   const [modoUi, setModoUi] = useState<ModoUi>(modoUiInicial ?? "simples");
+  const router = useRouter();
+  const [, startModo] = useTransition();
   const [busca, setBusca] = useState("");
   const [clienteLimite, setClienteLimite] = useState<ClienteComSaldo | null>(
     null,
@@ -64,11 +85,15 @@ export function PreferenciasClient({
   }
 
   function trocarModoUi(novo: ModoUi) {
-    setModoUi(novo);
+    if (novo === modoUi) return;
     // Escolha por aparelho, como o tema. O atributo aplica na hora (variant
-    // `minimal` do CSS); o cookie mantém no SSR das próximas navegações.
-    document.cookie = `fiado_ui_mode=${novo}; path=/; max-age=31536000; samesite=lax`;
-    document.documentElement.setAttribute("data-ui-mode", novo);
+    // `minimal` do CSS); o cookie mantém no SSR das próximas navegações. O
+    // Moderno troca também a casca e o painel, que vêm do servidor: entrar ou
+    // sair dele pede uma nova renderização.
+    const pedeServidor = trocaPedeServidor(modoUi, novo);
+    setModoUi(novo);
+    gravarModoNoNavegador(novo);
+    if (pedeServidor) startModo(() => router.refresh());
   }
 
   function submeterLimitePadrao(e: React.FormEvent) {
@@ -105,7 +130,8 @@ export function PreferenciasClient({
           {/* Minimalista: controle segmentado em metades — escolha de 2
               opções vira uma linha organizada de ponta a ponta. */}
           <div
-            className="minimal:max-sm:grid minimal:max-sm:grid-cols-2 flex flex-wrap gap-2"
+            // Moderno: um segmentado (trilho cinza, o escolhido em cartão branco).
+            className="minimal:max-sm:grid minimal:max-sm:grid-cols-2 moderno:inline-grid moderno:grid-cols-2 moderno:gap-0.5 moderno:rounded-[0.75rem] moderno:bg-trilho moderno:p-[3px] flex flex-wrap gap-2"
             role="group"
             aria-label="Tema"
           >
@@ -114,7 +140,10 @@ export function PreferenciasClient({
               variant={tema === "dark" ? "default" : "outline"}
               aria-pressed={tema === "dark"}
               onClick={() => trocarTema("dark")}
-              className="minimal:max-sm:h-11 minimal:max-sm:px-2 minimal:max-sm:text-sm h-12 px-5 text-base"
+              className={cn(
+                "minimal:max-sm:h-11 minimal:max-sm:px-2 minimal:max-sm:text-sm moderno:h-11 moderno:max-sm:h-11 moderno:rounded-[0.5625rem] moderno:border-0 h-12 px-5 text-base",
+                tema === "dark" ? SEG_ATIVO : SEG,
+              )}
             >
               <Moon aria-hidden="true" className="size-5" />
               Escuro
@@ -124,7 +153,10 @@ export function PreferenciasClient({
               variant={tema === "light" ? "default" : "outline"}
               aria-pressed={tema === "light"}
               onClick={() => trocarTema("light")}
-              className="minimal:max-sm:h-11 minimal:max-sm:px-2 minimal:max-sm:text-sm h-12 px-5 text-base"
+              className={cn(
+                "minimal:max-sm:h-11 minimal:max-sm:px-2 minimal:max-sm:text-sm moderno:h-11 moderno:max-sm:h-11 moderno:rounded-[0.5625rem] moderno:border-0 h-12 px-5 text-base",
+                tema === "light" ? SEG_ATIVO : SEG,
+              )}
             >
               <Sun aria-hidden="true" className="size-5" />
               Claro
@@ -133,44 +165,81 @@ export function PreferenciasClient({
         </CardContent>
       </Card>
 
-      {/* ── MODO DE EXIBIÇÃO DO CELULAR ───────────────────────────── */}
+      {/* ── MODO DE EXIBIÇÃO ────────────────────────────────────────── */}
       <Card>
         <CardHeader className="minimal:max-sm:border-b minimal:max-sm:border-border/60 minimal:max-sm:pb-3">
           <CardTitle className="minimal:max-sm:text-base text-xl">
-            Modo de exibição no celular
+            Modo de exibição
           </CardTitle>
           <CardDescription className="minimal:max-sm:text-sm text-base">
-            Vale só neste aparelho e não muda nada no computador. Simples:
-            botões grandes e menu sempre visível. Minimalista: visual compacto
-            com barra de navegação embaixo.
+            Vale só neste aparelho. No computador, Simples e Minimalista ficam
+            iguais; o Moderno muda também o computador.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div
-            className="minimal:max-sm:grid minimal:max-sm:grid-cols-2 flex flex-wrap gap-2"
-            role="group"
-            aria-label="Modo de exibição no celular"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+            role="radiogroup"
+            aria-label="Modo de exibição"
           >
-            <Button
-              type="button"
-              variant={modoUi === "simples" ? "default" : "outline"}
-              aria-pressed={modoUi === "simples"}
-              onClick={() => trocarModoUi("simples")}
-              className="minimal:max-sm:h-11 minimal:max-sm:px-2 minimal:max-sm:text-sm h-12 px-5 text-base"
-            >
-              <LayoutGrid aria-hidden="true" className="size-5" />
-              Simples
-            </Button>
-            <Button
-              type="button"
-              variant={modoUi === "minimalista" ? "default" : "outline"}
-              aria-pressed={modoUi === "minimalista"}
-              onClick={() => trocarModoUi("minimalista")}
-              className="minimal:max-sm:h-11 minimal:max-sm:px-2 minimal:max-sm:text-sm h-12 px-5 text-base"
-            >
-              <Smartphone aria-hidden="true" className="size-5" />
-              Minimalista
-            </Button>
+            {(
+              [
+                {
+                  valor: "simples",
+                  rotulo: "Simples",
+                  descricao: "Botões grandes e menu sempre visível no celular.",
+                  Icone: LayoutGrid,
+                },
+                {
+                  valor: "minimalista",
+                  rotulo: "Minimalista",
+                  descricao:
+                    "Visual compacto no celular, com a barra de navegação embaixo.",
+                  Icone: Smartphone,
+                },
+                {
+                  valor: "moderno",
+                  rotulo: "Moderno",
+                  descricao:
+                    "Painel em blocos e uma busca só para tudo. Muda também o computador.",
+                  Icone: LayoutDashboard,
+                },
+              ] as const
+            ).map(({ valor, rotulo, descricao, Icone }) => {
+              const ativo = modoUi === valor;
+              return (
+                <button
+                  key={valor}
+                  type="button"
+                  role="radio"
+                  aria-checked={ativo}
+                  onClick={() => trocarModoUi(valor)}
+                  className={cn(
+                    "flex min-h-14 items-start gap-3 rounded-xl p-4 text-left ring-1 transition-colors focus-visible:ring-2",
+                    ativo
+                      ? "bg-primary text-primary-foreground ring-primary"
+                      : "bg-card ring-input hover:bg-muted",
+                  )}
+                >
+                  <Icone aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+                  <span className="flex flex-col gap-0.5">
+                    <span className="minimal:max-sm:text-base text-lg font-semibold">
+                      {rotulo}
+                    </span>
+                    <span
+                      className={cn(
+                        "text-sm",
+                        ativo
+                          ? "text-primary-foreground/90"
+                          : "text-muted-foreground",
+                      )}
+                    >
+                      {descricao}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </CardContent>
       </Card>

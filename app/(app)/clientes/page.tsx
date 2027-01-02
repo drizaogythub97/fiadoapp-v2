@@ -1,9 +1,13 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
+import { m } from "@/components/app/moderno/estilos";
+import { Cabecalho } from "@/components/app/moderno/pecas";
 import { buttonVariants } from "@/components/ui/button";
+import { formatBRL } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import type { ClienteComSaldo } from "@/lib/types/fiado";
+import { getUiModeFromCookie } from "@/lib/ui-mode/cookie";
 import { cn } from "@/lib/utils";
 
 import { ClientesClient } from "./clientes-client";
@@ -19,6 +23,37 @@ export default async function ClientesPage({
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("fiado_clientes_com_saldo");
   const clientes = (data ?? []) as ClienteComSaldo[];
+
+  // Moderno: o cabeçalho diz quanto há a receber e de quantos clientes.
+  if ((await getUiModeFromCookie()) === "moderno") {
+    const devedores = clientes.filter((c) => c.saldo_devedor > 0);
+    const aReceber = devedores.reduce((s, c) => s + c.saldo_devedor, 0);
+    return (
+      <section className="flex flex-col gap-3.5">
+        <Cabecalho
+          titulo="Clientes"
+          sub={
+            devedores.length === 0
+              ? `${clientes.length} ${clientes.length === 1 ? "cliente" : "clientes"}, ninguém devendo`
+              : `${formatBRL(aReceber)} a receber de ${devedores.length} ${devedores.length === 1 ? "cliente" : "clientes"}`
+          }
+          acoes={
+            <Link href="/clientes/novo" className={m.botaoPrincipal}>
+              <Plus aria-hidden="true" />
+              Novo cliente
+            </Link>
+          }
+        />
+        {error ? (
+          <p role="alert" className="text-destructive text-base">
+            Não foi possível carregar os clientes. Tente recarregar a página.
+          </p>
+        ) : (
+          <ClientesClient clientes={clientes} buscaInicial={q ?? ""} moderno />
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className="minimal:max-sm:gap-4 flex flex-col gap-6">
