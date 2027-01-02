@@ -331,3 +331,16 @@ no roadmap de lá.
   celular, claro e escuro, com rolagem lateral, alvos de 44px e contraste
   AA; a escolha da primeira visita; a busca; uma venda de verdade) e, nos
   unitários, o contraste dos tokens do Moderno e as contas do painel.
+- **Segunda rodada (01/01/2027, à noite)**: o dono testou o Preview e pediu
+  o protótipo inteiro em TODAS as telas, só no Moderno. Letra base de 16 px
+  no Moderno (os outros seguem com 18), as mesmas peças do Gaveta
+  (`components/app/moderno/estilos.ts` e `pecas.tsx`, com `Avatar`) e telas
+  com desenho próprio que leem o cookie no servidor e usam os mesmos dados e
+  ações: Clientes (a receber no cabeçalho, chips Com débito / Atrasados /
+  Acima do limite / Sem débito, inicial numa lista), Cliente (o saldo em
+  destaque e Receber / Cobrar / Espelho / Nova venda numa fileira; o
+  Receber abre as três formas de quitar), Vendas (começa nas em aberto, com
+  chips de situação e de origem), Inadimplentes com o Cobrar em cada linha,
+  Nova venda e os formulários em cartões, Relatórios e Analytics em blocos,
+  Configurações em lista. Sem migration. Testes novos no mesmo arquivo:
+  clientes, cliente, vendas e inadimplentes no Moderno (16 ao todo).

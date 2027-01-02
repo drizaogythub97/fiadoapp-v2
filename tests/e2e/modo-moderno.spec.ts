@@ -372,6 +372,84 @@ test.describe("celular", () => {
   });
 });
 
+test.describe("telas do Moderno", () => {
+  test.beforeEach(async ({ page }) => {
+    await usarModo(page, "moderno");
+  });
+
+  test("clientes: a receber no cabeçalho, chips de situação e a inicial", async ({ page }) => {
+    await abrir(page, "/clientes");
+    await expect(page.getByText(/R\$\s229,00 a receber de 3 clientes/)).toBeVisible();
+    const lista = page.getByRole("main").getByRole("list").getByRole("link");
+    await expect(lista).toHaveCount(4);
+    const situacao = page.getByRole("group", { name: "Filtrar por situação" });
+    await situacao.getByRole("button", { name: "Atrasados" }).click();
+    await expect(situacao.getByRole("button", { name: "Atrasados" })).toHaveAttribute("aria-pressed", "true");
+    await expect(lista).toHaveCount(1);
+    await expect(lista.first()).toContainText("José Carlos da Conceição");
+    await expect(lista.first()).toContainText("Atrasado");
+    await situacao.getByRole("button", { name: "Acima do limite" }).click();
+    await expect(lista).toHaveCount(1);
+    await expect(lista.first()).toContainText("Bruno Teles");
+    await situacao.getByRole("button", { name: "Todos" }).click();
+    await page.getByLabel("Inicial").selectOption("M");
+    await expect(lista).toHaveCount(1);
+    await expect(lista.first()).toContainText("Maria Aparecida Souza");
+    // Os chips trocam de cor com transição: mede depois de ela acabar.
+    await page.waitForTimeout(400);
+    await semRolagemHorizontal(page);
+    await alvosGrandes(page);
+    await esperaContrasteAA(page);
+  });
+
+  test("cliente: o saldo em destaque e o Receber abre as formas de pagar", async ({ page }) => {
+    await abrir(page, `/clientes/${ids.jose}`);
+    const deve = page.getByRole("region", { name: "Quanto deve" });
+    await expect(deve).toContainText("R$ 120,00");
+    await expect(deve).toContainText(/Atrasado · \d+ dias/);
+    await expect(page.getByRole("link", { name: "Nova venda" }).last()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Espelho" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Receber" }).click();
+    const marcadas = page.getByRole("button", { name: "Quitar as marcadas" });
+    await expect(page.getByRole("button", { name: "Quitar tudo" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Quitar um valor" })).toBeVisible();
+    await expect(marcadas).toBeDisabled();
+    await page.getByRole("checkbox").first().check();
+    await expect(marcadas).toBeEnabled();
+    await marcadas.click();
+    await expect(page.getByRole("dialog", { name: "Quitar vendas selecionadas" })).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    await expect(page.getByRole("link", { name: "Editar cliente" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Excluir cliente" })).toBeVisible();
+    await semRolagemHorizontal(page);
+    await alvosGrandes(page);
+    await esperaContrasteAA(page);
+  });
+
+  test("vendas: começa nas em aberto, com chips de situação e de origem", async ({ page }) => {
+    await abrir(page, "/vendas");
+    const situacao = page.getByRole("group", { name: "Filtrar por situação" });
+    await expect(situacao.getByRole("button", { name: "Em aberto" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText("3 vendas neste filtro")).toBeVisible();
+    await situacao.getByRole("button", { name: "Atrasadas" }).click();
+    await expect(page.getByText("1 venda neste filtro")).toBeVisible();
+    await expect(page.getByRole("main").getByRole("list")).toContainText("José Carlos da Conceição");
+    await page.getByRole("group", { name: "Filtrar por origem" }).getByRole("button", { name: "Gaveta" }).click();
+    await expect(page.getByText("0 vendas neste filtro")).toBeVisible();
+    await expect(page.getByText("Nenhuma venda encontrada com esses filtros.")).toBeVisible();
+  });
+
+  test("inadimplentes: o atraso e o valor de cada um", async ({ page }) => {
+    await abrir(page, "/inadimplentes");
+    await expect(page.getByText(/1 cliente com pagamento atrasado · R\$\s120,00 devidos/)).toBeVisible();
+    const linha = page.getByRole("main").getByRole("listitem").filter({ hasText: "José Carlos da Conceição" });
+    await expect(linha).toContainText("R$ 120,00");
+    await expect(linha).toContainText(/\d+ dias de atraso/);
+  });
+});
+
 test.describe("fluxo", () => {
   test("nova venda no Moderno: anota e o painel soma", async ({ page }) => {
     await usarModo(page, "moderno");

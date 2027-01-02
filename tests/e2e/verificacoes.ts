@@ -54,7 +54,9 @@ async function alvosPequenos(page: Page): Promise<string[]> {
         // vale para botões e campos.
         const ehLinkDeTexto =
           el.tagName === "A" && !el.className.includes("h-1") && !el.className.includes("min-h");
-        return !ehLinkDeTexto && altura < 44;
+        // Arredonda ao centésimo: no meio da animação de entrada da tela a
+        // caixa mede 43,99998 px, e um alvo de 44 px exatos não é pequeno.
+        return !ehLinkDeTexto && Math.round(altura * 100) / 100 < 44;
       })
       .map((el) => `${el.tagName}.${el.className}`.slice(0, 80));
   });
