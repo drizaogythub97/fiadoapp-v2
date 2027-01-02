@@ -7,12 +7,13 @@ import { BottomNav } from "@/components/app/bottom-nav";
 import { LogoutButton } from "@/components/app/logout-button";
 import { ModoChooser } from "@/components/app/modo-chooser";
 import { BuscarTudo } from "@/components/app/moderno/buscar-tudo";
+import { TrocaDeApp } from "@/components/app/moderno/troca-de-app";
 import {
   AcaoPrincipal,
   MenuLateral,
 } from "@/components/app/moderno/menu-lateral";
 import { Toaster } from "@/components/ui/sonner";
-import { marcaDoUsuario } from "@/lib/marca";
+import { MARCA_PADRAO, marcaDoUsuario } from "@/lib/marca";
 import { createClient, obterUsuario } from "@/lib/supabase/server";
 import { getUiModeFromCookie } from "@/lib/ui-mode/cookie";
 
@@ -59,14 +60,14 @@ export default async function AppLayout({
         <aside className="bg-card border-border sticky top-0 hidden h-screen flex-col gap-5 border-r p-4 lg:flex print:hidden">
           <Link
             href="/dashboard"
-            className="text-foreground flex items-center gap-3 px-2 py-1 text-lg font-semibold tracking-tight"
+            className="text-foreground flex items-center gap-3 px-1.5 py-1"
           >
             <LogoDaLoja logoUrl={marca.logoUrl} />
-            <span className="truncate">{marca.nome}</span>
+            <MarcaEmDuasLinhas nome={marca.nome} />
           </Link>
           <MenuLateral />
           <div className="mt-auto flex flex-col gap-3">
-            {mostrarSwitcher ? <AppSwitcher /> : null}
+            {mostrarSwitcher ? <TrocaDeApp /> : null}
             <p
               className="text-muted-foreground truncate px-2 text-sm"
               aria-label="Usuário conectado"
@@ -81,13 +82,18 @@ export default async function AppLayout({
             <div className="flex h-14 items-center gap-3 px-4 sm:h-16 lg:px-8">
               <Link
                 href="/dashboard"
-                className="text-foreground flex min-w-0 flex-1 items-center gap-2.5 text-lg font-semibold tracking-tight lg:hidden"
+                className="text-foreground flex min-w-0 flex-1 items-center gap-2.5 lg:hidden"
               >
                 <LogoDaLoja logoUrl={marca.logoUrl} pequena />
-                <span className="truncate">{marca.nome}</span>
+                <MarcaEmDuasLinhas nome={marca.nome} />
               </Link>
               <div className="hidden flex-1 lg:block" />
               <BuscarTudo />
+              {mostrarSwitcher ? (
+                <span className="sm:hidden">
+                  <TrocaDeApp compacto />
+                </span>
+              ) : null}
               <AcaoPrincipal />
               <div className="hidden items-center gap-2 sm:flex lg:hidden">
                 {mostrarSwitcher ? <AppSwitcher /> : null}
@@ -156,6 +162,21 @@ export default async function AppLayout({
       {uiMode === null ? <ModoChooser /> : null}
       <Toaster />
     </div>
+  );
+}
+
+/**
+ * Nome da loja com o nome do app embaixo ("Mercadinho da Vila / FiadoApp"),
+ * como no protótipo do Moderno. Sem nome próprio, só "FiadoApp".
+ */
+function MarcaEmDuasLinhas({ nome }: { nome: string }) {
+  return (
+    <span className="flex min-w-0 flex-col leading-tight">
+      <strong className="truncate text-[0.9375rem] font-bold">{nome}</strong>
+      {nome !== MARCA_PADRAO.nome ? (
+        <span className="text-muted-foreground text-[0.8125rem]">FiadoApp</span>
+      ) : null}
+    </span>
   );
 }
 

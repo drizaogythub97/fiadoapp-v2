@@ -13,7 +13,7 @@ import {
 import Link from "next/link";
 
 import { EcossistemaAnuncio } from "@/components/app/ecossistema-anuncio";
-import { formatBRL, formatDataLonga, formatNomeMes } from "@/lib/format";
+import { formatBRL, formatDataLonga, formatNomeMes, horaNaLoja } from "@/lib/format";
 import {
   pagasEmAberto,
   plural,
@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 
 import { DashboardSearch } from "./dashboard-search";
 
-const TILE = "bg-card ring-border flex flex-col gap-1 rounded-xl p-4 ring-1";
+const TILE = "bg-card ring-border flex flex-col gap-1 rounded-2xl p-4 ring-1";
 const TILE_LINK = "hover:ring-input transition-shadow hover:shadow-sm";
 
 /** Um número do painel: pergunta, valor e o contexto; o bloco inteiro é um link. */
@@ -94,6 +94,12 @@ const nomeDe = (c: Pick<ClienteComSaldo, "nome" | "sobrenome">) =>
  * mesmo tamanho e a cor da marca só aparece no que é ação; atraso leva o
  * vermelho e limite estourado o laranja, como nas outras telas.
  */
+/** "Bom dia", "Boa tarde" ou "Boa noite", pelo relógio da loja. */
+function cumprimento(): string {
+  const hora = horaNaLoja();
+  return hora < 12 ? "Bom dia" : hora < 18 ? "Boa tarde" : "Boa noite";
+}
+
 export function PainelModerno({
   resumo,
   clientes,
@@ -119,7 +125,8 @@ export function PainelModerno({
     <section className="flex flex-col gap-4 lg:gap-5">
       <header>
         <h1 className="text-2xl font-bold tracking-tight lg:text-[2rem]">
-          Olá{saudacao ? `, ${saudacao}` : ""}!
+          {cumprimento()}
+          {saudacao ? `, ${saudacao}` : ""}
         </h1>
         <p className="text-muted-foreground mt-1 text-sm lg:text-base">
           {formatDataLonga()} · quem deve, quanto e até quando
@@ -306,13 +313,14 @@ export function PainelModerno({
         <h2 id="atalhos-titulo" className="text-lg font-semibold">
           Atalhos rápidos
         </h2>
-        <ul className="grid auto-rows-fr grid-cols-2 gap-3 lg:grid-cols-4">
+        <ul className="grid auto-rows-fr grid-cols-4 gap-2 lg:gap-3">
           {ATALHOS.map(({ href, rotulo, Icone, destaque }) => (
             <li key={href}>
               <Link
                 href={href}
+                // Celular: ícone em cima do nome, centrado; computador: em linha.
                 className={cn(
-                  "flex h-full min-h-16 items-center gap-3 rounded-xl px-4 py-3 text-base font-semibold transition-colors",
+                  "flex h-full min-h-[5.25rem] flex-col items-center justify-center gap-1.5 rounded-[0.875rem] px-1.5 py-2.5 text-center text-[0.8125rem] leading-tight font-semibold transition-colors lg:min-h-[3.75rem] lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-left lg:text-[0.90625rem]",
                   destaque
                     ? "bg-primary text-primary-foreground hover:bg-primary/90"
                     : "bg-card ring-border hover:bg-muted ring-1",
@@ -320,7 +328,7 @@ export function PainelModerno({
               >
                 <Icone
                   aria-hidden="true"
-                  className={cn("size-5 shrink-0", destaque ? undefined : "text-primary")}
+                  className={cn("size-6 shrink-0", destaque ? undefined : "text-primary")}
                 />
                 {rotulo}
               </Link>

@@ -2,7 +2,9 @@
 
 import {
   AlertTriangle,
+  Check,
   ChevronRight,
+  Clock,
   Pencil,
   Plus,
   Receipt,
@@ -16,6 +18,8 @@ import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/app/confirm-dialog";
+import { m } from "@/components/app/moderno/estilos";
+import { Avatar, Etiqueta, Vazio } from "@/components/app/moderno/pecas";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -33,7 +37,7 @@ const LETRAS = Array.from({ length: 26 }, (_, i) =>
   String.fromCharCode(65 + i),
 );
 
-type Situacao = "todos" | "devedor" | "ok";
+type Situacao = "todos" | "devedor" | "ok" | "atrasado" | "limite";
 
 const SITUACOES: { valor: Situacao; rotulo: string }[] = [
   { valor: "todos", rotulo: "Todos" },
@@ -48,12 +52,53 @@ export function nomeCompleto(c: {
   return c.sobrenome ? `${c.nome} ${c.sobrenome}` : c.nome;
 }
 
+/** Chips do modo Moderno: os recortes de sempre mais os dois do protótipo. */
+const SITUACOES_MODERNO: { valor: Situacao; rotulo: string }[] = [
+  { valor: "todos", rotulo: "Todos" },
+  { valor: "devedor", rotulo: "Com débito" },
+  { valor: "atrasado", rotulo: "Atrasados" },
+  { valor: "limite", rotulo: "Acima do limite" },
+  { valor: "ok", rotulo: "Sem débito" },
+];
+
+/** Etiquetas de situação do cliente na lista do Moderno. */
+function SituacaoDoCliente({ c }: { c: ClienteComSaldo }) {
+  return (
+    <span className="flex flex-wrap justify-end gap-1">
+      {c.inadimplente ? (
+        <Etiqueta tom="perigo" Icone={Clock}>
+          Atrasado
+        </Etiqueta>
+      ) : null}
+      {c.acima_limite ? (
+        <Etiqueta tom="aviso" Icone={AlertTriangle}>
+          Acima do limite
+        </Etiqueta>
+      ) : null}
+      {!c.inadimplente && !c.acima_limite ? (
+        c.saldo_devedor > 0 ? (
+          <Etiqueta tom="ok" Icone={Check}>
+            Em dia
+          </Etiqueta>
+        ) : (
+          <Etiqueta tom="ok" Icone={Check}>
+            Quitado
+          </Etiqueta>
+        )
+      ) : null}
+    </span>
+  );
+}
+
 export function ClientesClient({
   clientes,
   buscaInicial,
+  moderno = false,
 }: {
   clientes: ClienteComSaldo[];
   buscaInicial: string;
+  /** Modo Moderno: lista num cartão só, chips de situação e inicial numa lista suspensa. */
+  moderno?: boolean;
 }) {
   const router = useRouter();
   const [busca, setBusca] = useState(buscaInicial);
@@ -76,6 +121,8 @@ export function ClientesClient({
     if (situacao === "devedor")
       lista = lista.filter((c) => c.saldo_devedor > 0);
     if (situacao === "ok") lista = lista.filter((c) => c.saldo_devedor <= 0);
+    if (situacao === "atrasado") lista = lista.filter((c) => c.inadimplente);
+    if (situacao === "limite") lista = lista.filter((c) => c.acima_limite);
     return { filtrados: lista, aproximado: resultado.aproximado };
   }, [clientes, letra, busca, situacao]);
 
@@ -92,6 +139,122 @@ export function ClientesClient({
         router.refresh();
       }
     });
+  }
+
+  if (moderno) {
+    return (
+      <div className="flex flex-col gap-3">
+        {/* O foco aparece na moldura; o contorno global desenharia um segundo retângulo dentro dela. */}
+        <div className="ring-input bg-card focus-within:ring-primary flex min-h-12 items-center gap-2.5 rounded-[0.75rem] px-3.5 ring-1 ring-inset focus-within:ring-2">
+          <Search aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
+          <input
+            type="search"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Nome, sobrenome, apelido ou referência"
+            aria-label="Buscar cliente"
+            style={{ outline: "none" }}
+            className="placeholder:text-muted-foreground h-12 min-w-0 flex-1 bg-transparent text-base"
+          />
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:gap-3">
+          {/* Celular: a fileira de chips desliza de lado, como no protótipo. */}
+          <div
+            role="group"
+            aria-label="Filtrar por situação"
+            className="-mx-4 flex gap-1.5 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-1 sm:flex-wrap sm:overflow-visible sm:px-0"
+          >
+            {SITUACOES_MODERNO.map(({ valor, rotulo }) => (
+              <button
+                key={valor}
+                type="button"
+                aria-pressed={situacao === valor}
+                onClick={() => setSituacao(valor)}
+                className={situacao === valor ? m.chipAtivo : m.chip}
+              >
+                {rotulo}
+              </button>
+            ))}
+          </div>
+          <label className="flex flex-col gap-1.5 sm:w-44">
+            <span className={m.rotulo}>Inicial</span>
+            <select
+              value={letra ?? ""}
+              onChange={(e) => setLetra(e.target.value || null)}
+              className={m.campo}
+            >
+              <option value="">Todas</option>
+              {LETRAS.map((l) => (
+                <option key={l} value={l}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <p aria-live="polite" className="text-muted-foreground text-sm">
+          {filtrados.length === 0
+            ? null
+            : aproximado
+              ? `Nenhum cliente com “${busca.trim()}” escrito assim. ${filtrados.length === 1 ? "Este tem o nome parecido:" : "Estes têm o nome parecido:"}`
+              : filtrados.length === 1
+                ? "1 cliente encontrado"
+                : `${filtrados.length} clientes encontrados`}
+        </p>
+
+        {filtrados.length === 0 ? (
+          <div className={m.bloco}>
+            <Vazio
+              Icone={Users}
+              acao={
+                clientes.length === 0 ? (
+                  <Link href="/clientes/novo" className={m.botaoPrincipal}>
+                    <Plus aria-hidden="true" />
+                    Cadastrar cliente
+                  </Link>
+                ) : null
+              }
+            >
+              {clientes.length === 0
+                ? "Nenhum cliente cadastrado ainda."
+                : busca.trim()
+                  ? `Nenhum cliente encontrado para "${busca.trim()}".`
+                  : letra
+                    ? `Nenhum cliente com a letra ${letra}.`
+                    : "Nenhum cliente nesta situação."}
+            </Vazio>
+          </div>
+        ) : (
+          <ul className={m.lista}>
+            {filtrados.map((c) => {
+              const detalhe = [
+                c.referencia,
+                !c.referencia && c.telefone ? formatTelefone(c.telefone) : null,
+                c.total_ativas > 0 ? `${c.total_ativas} ${c.total_ativas === 1 ? "venda ativa" : "vendas ativas"}` : null,
+              ]
+                .filter(Boolean)
+                .join(" · ");
+              return (
+                <li key={c.id}>
+                  <Link href={`/clientes/${c.id}`} className={cn(m.item, m.itemAcao)}>
+                    <Avatar nome={nomeCompleto(c)} />
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className={m.itemTitulo}>{nomeCompleto(c)}</span>
+                      {detalhe ? <span className={m.itemSub}>{detalhe}</span> : null}
+                    </span>
+                    <span className="flex shrink-0 flex-col items-end gap-1">
+                      <span className={m.valor}>{formatBRL(c.saldo_devedor)}</span>
+                      <SituacaoDoCliente c={c} />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    );
   }
 
   return (

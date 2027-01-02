@@ -68,6 +68,17 @@ const NOME_MES_FMT = new Intl.DateTimeFormat("pt-BR", {
   timeZone: FUSO_LOJA,
 });
 
+const HORA_FMT = new Intl.DateTimeFormat("pt-BR", {
+  hour: "2-digit",
+  hourCycle: "h23",
+  timeZone: FUSO_LOJA,
+});
+
+/** Hora cheia do relógio da loja (0 a 23), para o "Bom dia / Boa tarde / Boa noite" do painel. */
+export function horaNaLoja(instante: Date = new Date()): number {
+  return Number(HORA_FMT.format(instante)) % 24;
+}
+
 /** "Sexta-feira, 1 de janeiro" no fuso da loja (cabeçalho do painel). */
 export function formatDataLonga(instante: Date = new Date()): string {
   const texto = DATA_LONGA_FMT.format(instante);

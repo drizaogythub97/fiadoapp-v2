@@ -42,6 +42,11 @@ type ModoUi = UiMode;
 /** Valor inicial dos inputs de limite: número → "500.00"-like sem R$. */
 const limiteParaInput = (v: number | null) => (v === null ? "" : String(v));
 
+/** Botões do tema como segmentado, só no Moderno. */
+const SEG_ATIVO =
+  "moderno:bg-card moderno:text-foreground moderno:shadow-[0_1px_2px_rgb(16_24_40/0.18)] moderno:ring-1 moderno:ring-border moderno:hover:bg-card";
+const SEG = "moderno:bg-transparent moderno:text-muted-foreground moderno:hover:text-foreground";
+
 export function PreferenciasClient({
   temaInicial,
   modoUiInicial,
@@ -125,7 +130,8 @@ export function PreferenciasClient({
           {/* Minimalista: controle segmentado em metades — escolha de 2
               opções vira uma linha organizada de ponta a ponta. */}
           <div
-            className="minimal:max-sm:grid minimal:max-sm:grid-cols-2 flex flex-wrap gap-2"
+            // Moderno: um segmentado (trilho cinza, o escolhido em cartão branco).
+            className="minimal:max-sm:grid minimal:max-sm:grid-cols-2 moderno:inline-grid moderno:grid-cols-2 moderno:gap-0.5 moderno:rounded-[0.75rem] moderno:bg-trilho moderno:p-[3px] flex flex-wrap gap-2"
             role="group"
             aria-label="Tema"
           >
@@ -134,7 +140,10 @@ export function PreferenciasClient({
               variant={tema === "dark" ? "default" : "outline"}
               aria-pressed={tema === "dark"}
               onClick={() => trocarTema("dark")}
-              className="minimal:max-sm:h-11 minimal:max-sm:px-2 minimal:max-sm:text-sm h-12 px-5 text-base"
+              className={cn(
+                "minimal:max-sm:h-11 minimal:max-sm:px-2 minimal:max-sm:text-sm moderno:h-11 moderno:max-sm:h-11 moderno:rounded-[0.5625rem] moderno:border-0 h-12 px-5 text-base",
+                tema === "dark" ? SEG_ATIVO : SEG,
+              )}
             >
               <Moon aria-hidden="true" className="size-5" />
               Escuro
@@ -144,7 +153,10 @@ export function PreferenciasClient({
               variant={tema === "light" ? "default" : "outline"}
               aria-pressed={tema === "light"}
               onClick={() => trocarTema("light")}
-              className="minimal:max-sm:h-11 minimal:max-sm:px-2 minimal:max-sm:text-sm h-12 px-5 text-base"
+              className={cn(
+                "minimal:max-sm:h-11 minimal:max-sm:px-2 minimal:max-sm:text-sm moderno:h-11 moderno:max-sm:h-11 moderno:rounded-[0.5625rem] moderno:border-0 h-12 px-5 text-base",
+                tema === "light" ? SEG_ATIVO : SEG,
+              )}
             >
               <Sun aria-hidden="true" className="size-5" />
               Claro

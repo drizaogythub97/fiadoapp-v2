@@ -118,12 +118,12 @@ export function RelatoriosClient({
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="moderno:gap-3.5 flex flex-col gap-5">
       {/* ── FILTROS (não imprimem) ──────────────────────────────────── */}
-      <div className="print:hidden flex flex-col gap-5">
+      <div className="moderno:gap-3.5 print:hidden flex flex-col gap-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="filtro-de" className="text-base">
+            <Label htmlFor="filtro-de" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
               Data inicial
             </Label>
             <Input
@@ -135,7 +135,7 @@ export function RelatoriosClient({
             />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="filtro-ate" className="text-base">
+            <Label htmlFor="filtro-ate" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
               Data final
             </Label>
             <Input
@@ -147,7 +147,7 @@ export function RelatoriosClient({
             />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="filtro-inicial" className="text-base">
+            <Label htmlFor="filtro-inicial" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
               Inicial do cliente
             </Label>
             <select
@@ -167,7 +167,7 @@ export function RelatoriosClient({
             </select>
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="filtro-busca" className="text-base">
+            <Label htmlFor="filtro-busca" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
               Buscar cliente
             </Label>
             <div className="relative">
@@ -209,7 +209,7 @@ export function RelatoriosClient({
         </fieldset>
 
         {/* ── RESUMO DO FILTRO ────────────────────────────────────── */}
-        <dl className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="moderno:grid-cols-2 moderno:gap-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { rotulo: "Registros", valor: String(resumo.registros) },
             { rotulo: "Total geral", valor: formatBRL(resumo.totalGeral) },
@@ -218,10 +218,10 @@ export function RelatoriosClient({
           ].map((kpi) => (
             <div
               key={kpi.rotulo}
-              className="ring-foreground/10 bg-card rounded-xl px-4 py-3 ring-1"
+              className="ring-foreground/10 bg-card moderno:p-4 rounded-xl px-4 py-3 ring-1"
             >
-              <dt className="text-muted-foreground text-sm">{kpi.rotulo}</dt>
-              <dd className="text-xl font-bold tracking-tight">
+              <dt className="text-muted-foreground moderno:font-semibold text-sm">{kpi.rotulo}</dt>
+              <dd className="moderno:font-dados moderno:text-[1.5rem] moderno:tabular-nums text-xl font-bold tracking-tight">
                 {kpi.valor}
               </dd>
             </div>
@@ -231,7 +231,7 @@ export function RelatoriosClient({
         {/* ── EXPORTAÇÕES ─────────────────────────────────────────── */}
         {filtradas.length > 0 ? (
           <>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="moderno:flex moderno:flex-wrap grid gap-2 sm:grid-cols-2">
               <Button
                 type="button"
                 onClick={() => window.print()}
@@ -260,7 +260,7 @@ export function RelatoriosClient({
 
         {/* ── LISTA COM SELEÇÃO ───────────────────────────────────── */}
         {filtradas.length === 0 ? (
-          <div className="bg-muted/40 flex flex-col items-center gap-3 rounded-xl p-10 text-center">
+          <div className="bg-muted/40 moderno:rounded-2xl moderno:bg-card moderno:ring-1 moderno:ring-border flex flex-col items-center gap-3 rounded-xl p-10 text-center">
             <Receipt
               aria-hidden="true"
               className="text-muted-foreground size-10"
@@ -298,11 +298,12 @@ export function RelatoriosClient({
               </span>
             </div>
 
-            <ul className="flex flex-col gap-2">
+            {/* Moderno: a lista num cartão só, com as linhas separadas por um fio. */}
+            <ul className="moderno:gap-0 moderno:divide-y moderno:divide-border moderno:overflow-hidden moderno:rounded-2xl moderno:bg-card moderno:ring-1 moderno:ring-border flex flex-col gap-2">
               {filtradas.map((v) => (
                 <li
                   key={v.id}
-                  className="ring-foreground/10 bg-card flex flex-wrap items-center gap-3 rounded-xl px-4 py-3 ring-1"
+                  className="ring-foreground/10 bg-card moderno:bg-transparent moderno:py-2.5 moderno:ring-0 flex flex-wrap items-center gap-3 rounded-xl px-4 py-3 ring-1"
                 >
                   <input
                     type="checkbox"
@@ -335,7 +336,7 @@ export function RelatoriosClient({
                         : ""}
                     </span>
                   </label>
-                  <span className="text-base font-semibold whitespace-nowrap">
+                  <span className="moderno:font-dados moderno:tabular-nums text-base font-semibold whitespace-nowrap">
                     {formatBRL(v.valorTotal)}
                   </span>
                   <VendaStatusBadge status={v.status} />

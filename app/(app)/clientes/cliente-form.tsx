@@ -60,7 +60,8 @@ export function ClienteForm({ action, initialValues, submitLabel }: Props) {
     <form
       key={state.values ? "com-retorno" : "inicial"}
       action={formAction}
-      className="flex max-w-xl flex-col gap-5"
+      // Moderno: o formulário num cartão branco, como a folha do protótipo.
+      className="moderno:gap-4 moderno:rounded-2xl moderno:bg-card moderno:p-4 moderno:ring-1 moderno:ring-border moderno:sm:p-5 flex max-w-xl flex-col gap-5"
     >
       {state.error ? (
         <p
@@ -72,7 +73,7 @@ export function ClienteForm({ action, initialValues, submitLabel }: Props) {
       ) : null}
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="nome" className="text-base">
+        <Label htmlFor="nome" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
           Nome <span aria-hidden="true">*</span>
         </Label>
         <Input id="nome" name="nome" required autoFocus {...nome.inputProps} />
@@ -80,7 +81,7 @@ export function ClienteForm({ action, initialValues, submitLabel }: Props) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="sobrenome" className="text-base">
+        <Label htmlFor="sobrenome" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
           Sobrenome
         </Label>
         <Input id="sobrenome" name="sobrenome" {...sobrenome.inputProps} />
@@ -90,7 +91,7 @@ export function ClienteForm({ action, initialValues, submitLabel }: Props) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="referencia" className="text-base">
+        <Label htmlFor="referencia" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
           Referência
         </Label>
         <Input
@@ -108,7 +109,7 @@ export function ClienteForm({ action, initialValues, submitLabel }: Props) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="telefone" className="text-base">
+        <Label htmlFor="telefone" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
           Telefone
         </Label>
         <Input
@@ -125,7 +126,7 @@ export function ClienteForm({ action, initialValues, submitLabel }: Props) {
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="limiteCredito" className="text-base">
+        <Label htmlFor="limiteCredito" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
           Limite de crédito
         </Label>
         <Input

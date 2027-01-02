@@ -5,6 +5,9 @@ import {
   ArrowLeft,
   CheckCircle2,
   CheckSquare,
+  ChevronRight,
+  Clock,
+  FileText,
   History,
   MessageCircle,
   Pencil,
@@ -19,6 +22,8 @@ import { toast } from "sonner";
 
 import { BotaoComprovante } from "@/components/app/botao-comprovante";
 import { ConfirmDialog } from "@/components/app/confirm-dialog";
+import { m } from "@/components/app/moderno/estilos";
+import { Avatar, Etiqueta, Vazio, Voltar } from "@/components/app/moderno/pecas";
 import {
   FormatoEscolha,
   type FormatoQuitacao,
@@ -63,15 +68,20 @@ export function ClienteDetalheClient({
   vendasAbertas,
   totalPagas,
   hoje,
+  moderno = false,
 }: {
   cliente: Cliente;
   vendasAbertas: Venda[];
   totalPagas: number;
   hoje: string;
+  /** Modo Moderno: o saldo em destaque e as ações numa fileira, como no protótipo. */
+  moderno?: boolean;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [dialogo, setDialogo] = useState<Dialogo>(null);
+  // Moderno: as três formas de receber abrem ao tocar em "Receber".
+  const [receberAberto, setReceberAberto] = useState(false);
   const [selecionadas, setSelecionadas] = useState<Set<string>>(new Set());
   const [valorParcial, setValorParcial] = useState("");
   // Valor opcional no diálogo "selecionadas": vazio = quita as marcadas por
@@ -251,6 +261,427 @@ export function ClienteDetalheClient({
       toast.success(`Cliente ${nomeCompleto} excluído.`);
       router.push("/clientes");
     });
+  }
+
+  // Diálogos de quitação e exclusão (os dois desenhos usam os mesmos).
+  const dialogos = (
+    <>
+    {/* ── DIÁLOGOS ────────────────────────────────────────────────── */}
+    <ConfirmDialog
+      open={dialogo === "todas"}
+      onClose={fecharDialogo}
+      title="Quitar todas as vendas"
+      description={
+        vendasAbertas.length === 1 ? (
+          <>
+            A venda em aberto de{" "}
+            <strong className="text-foreground">{nomeCompleto}</strong>, no
+            valor de{" "}
+            <strong className="text-foreground">{formatBRL(saldo)}</strong>,
+            será marcada como paga.
+          </>
+        ) : (
+          <>
+            As {vendasAbertas.length} vendas em aberto de{" "}
+            <strong className="text-foreground">{nomeCompleto}</strong>,
+            somando{" "}
+            <strong className="text-foreground">{formatBRL(saldo)}</strong>,
+            serão marcadas como pagas.
+          </>
+        )
+      }
+      confirmLabel="Confirmar pagamento"
+      onConfirm={quitarTodas}
+      pending={pending}
+    >
+      <FormatoEscolha
+        valor={formatoQuitacao}
+        onChange={setFormatoQuitacao}
+        disabled={pending}
+      />
+    </ConfirmDialog>
+
+    <ConfirmDialog
+      open={dialogo === "selecionadas"}
+      onClose={fecharDialogo}
+      title="Quitar vendas selecionadas"
+      description={
+        valorSelecionadas.trim() ? (
+          <>
+            O valor informado abate primeiro a mais antiga entre as{" "}
+            {selecionadas.size === 1
+              ? "venda selecionada"
+              : `${selecionadas.size} vendas selecionadas`}
+            . Total selecionado:{" "}
+            <strong className="text-foreground">
+              {formatBRL(somaSelecionadas)}
+            </strong>
+            .
+          </>
+        ) : selecionadas.size === 1 ? (
+          <>
+            A venda selecionada, no valor de{" "}
+            <strong className="text-foreground">
+              {formatBRL(somaSelecionadas)}
+            </strong>
+            , será marcada como paga.
+          </>
+        ) : (
+          <>
+            As {selecionadas.size} vendas selecionadas, somando{" "}
+            <strong className="text-foreground">
+              {formatBRL(somaSelecionadas)}
+            </strong>
+            , serão marcadas como pagas.
+          </>
+        )
+      }
+      confirmLabel="Confirmar pagamento"
+      onConfirm={quitarSelecionadas}
+      pending={pending}
+    >
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="valor-selecionadas" className="text-base">
+            Valor a pagar (opcional)
+          </Label>
+          <Input
+            id="valor-selecionadas"
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="R$ 0,00"
+            value={valorSelecionadas}
+            onChange={(e) => setValorSelecionadas(maskBRL(e.target.value))}
+            onFocus={(e) => e.target.select()}
+            className="minimal:max-sm:h-11 minimal:max-sm:text-sm h-12 text-base"
+          />
+          <p className="text-muted-foreground text-sm">
+            Deixe em branco para quitar as selecionadas por inteiro. Ou
+            informe um valor menor para abater da mais antiga primeiro.
+          </p>
+        </div>
+        <FormatoEscolha
+          valor={formatoQuitacao}
+          onChange={setFormatoQuitacao}
+          disabled={pending}
+        />
+      </div>
+    </ConfirmDialog>
+
+    <ConfirmDialog
+      open={dialogo === "parcial"}
+      onClose={fecharDialogo}
+      title="Quitar um valor"
+      description={
+        <>
+          O valor pago abate primeiro as vendas mais antigas de{" "}
+          <strong className="text-foreground">{nomeCompleto}</strong>. Total
+          em aberto:{" "}
+          <strong className="text-foreground">{formatBRL(saldo)}</strong>.
+        </>
+      }
+      confirmLabel="Registrar pagamento"
+      onConfirm={quitarParcial}
+      pending={pending}
+    >
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="valor-parcial" className="text-base">
+            Valor recebido
+          </Label>
+          <Input
+            id="valor-parcial"
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="R$ 0,00"
+            value={valorParcial}
+            onChange={(e) => setValorParcial(maskBRL(e.target.value))}
+            onFocus={(e) => e.target.select()}
+            className="minimal:max-sm:h-11 minimal:max-sm:text-sm h-12 text-base"
+          />
+        </div>
+        <FormatoEscolha
+          valor={formatoQuitacao}
+          onChange={setFormatoQuitacao}
+          disabled={pending}
+        />
+      </div>
+    </ConfirmDialog>
+
+    {emissorNode}
+
+    <ConfirmDialog
+      open={dialogo === "excluir"}
+      onClose={fecharDialogo}
+      title="Excluir cliente"
+      description={
+        <>
+          Tem certeza que deseja excluir{" "}
+          <strong className="text-foreground">{nomeCompleto}</strong>?
+          <br />
+          <span className="text-destructive">
+            Todas as vendas e pagamentos deste cliente serão excluídos
+            permanentemente.
+          </span>
+          {vendasAbertas.some((v) => v.origem === "gaveta") ? (
+            <>
+              <br />
+              <span className="text-muted-foreground">
+                Há vendas registradas no Gaveta: elas também saem do Gaveta e
+                o estoque dos itens é devolvido.
+              </span>
+            </>
+          ) : null}
+        </>
+      }
+      confirmLabel="Excluir"
+      confirmVariant="destructive"
+      onConfirm={excluir}
+      pending={pending}
+    />
+    </>
+  );
+
+  if (moderno) {
+    const vencimentos = vendasAbertas
+      .map((v) => v.data_vencimento)
+      .filter((d): d is string => d !== null)
+      .sort();
+    const proximo = vencimentos.find((d) => d >= hoje) ?? null;
+    const maisAntigo = vencimentos[0] ?? null;
+    const apoio = [
+      cliente.limite_efetivo !== null ? `Limite ${formatBRL(cliente.limite_efetivo)}` : null,
+      proximo
+        ? `próximo vencimento ${formatDataBR(proximo)}`
+        : maisAntigo
+          ? `venceu em ${formatDataBR(maisAntigo)}`
+          : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return (
+      <section className="flex max-w-3xl flex-col gap-3.5">
+        <Voltar href="/clientes">Clientes</Voltar>
+        <header className="-mt-2 flex items-center gap-3.5">
+          <Avatar nome={nomeCompleto} className="size-[3.25rem] text-lg" />
+          <div className="min-w-0">
+            <h1 className="text-[1.625rem] leading-tight font-bold tracking-tight wrap-anywhere lg:text-[2rem]">
+              {nomeCompleto}
+            </h1>
+            {cliente.referencia || cliente.telefone ? (
+              <p className="text-muted-foreground mt-0.5 text-sm">
+                {[cliente.referencia, cliente.telefone ? formatTelefone(cliente.telefone) : null]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            ) : null}
+          </div>
+        </header>
+
+        <section
+          aria-label="Quanto deve"
+          className={cn(
+            m.bloco,
+            "border-l-[3px] px-4 py-3.5",
+            saldo > 0.004 ? (emAtraso ? "border-l-tom-perigo" : "border-l-primary") : "border-l-tom-ok",
+          )}
+        >
+          <p className="text-muted-foreground text-sm font-semibold">Deve</p>
+          <p
+            className={cn(
+              "font-dados text-[2.25rem] leading-tight font-bold tabular-nums",
+              saldo > 0.004 ? (emAtraso ? "text-tom-perigo" : "text-foreground") : "text-tom-ok",
+            )}
+          >
+            {formatBRL(saldo)}
+          </p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            {emAtraso ? (
+              <Etiqueta tom="perigo" Icone={Clock}>
+                Atrasado · {diasAtraso} {diasAtraso === 1 ? "dia" : "dias"}
+              </Etiqueta>
+            ) : null}
+            {acimaLimite ? (
+              <Etiqueta tom="aviso" Icone={AlertTriangle}>
+                Acima do limite
+              </Etiqueta>
+            ) : null}
+            {saldo <= 0.004 ? (
+              <Etiqueta tom="ok" Icone={CheckCircle2}>
+                Sem dívida
+              </Etiqueta>
+            ) : null}
+          </div>
+          {apoio ? <p className="text-muted-foreground mt-1.5 text-sm">{apoio}</p> : null}
+        </section>
+
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          <button
+            type="button"
+            onClick={() => setReceberAberto((aberto) => !aberto)}
+            disabled={vendasAbertas.length === 0}
+            aria-expanded={receberAberto}
+            aria-controls="formas-de-receber"
+            className={m.botaoPrincipal}
+          >
+            <Wallet aria-hidden="true" />
+            Receber
+          </button>
+          {whatsapp ? (
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={m.botao}>
+              <MessageCircle aria-hidden="true" />
+              Cobrar
+            </a>
+          ) : (
+            <span aria-disabled="true" className={cn(m.botao, "pointer-events-none opacity-45")}>
+              <MessageCircle aria-hidden="true" />
+              Cobrar
+            </span>
+          )}
+          {vendasAbertas.length > 0 ? (
+            <BotaoComprovante
+              pedido={{ tipo: "espelho-cliente", clienteId: cliente.id }}
+              rotulo="Espelho"
+              className="h-auto min-h-11 w-full"
+            />
+          ) : (
+            <span aria-disabled="true" className={cn(m.botao, "pointer-events-none opacity-45")}>
+              <FileText aria-hidden="true" />
+              Espelho
+            </span>
+          )}
+          <Link href={`/vendas/nova?cliente=${cliente.id}`} className={m.botao}>
+            <Plus aria-hidden="true" />
+            Nova venda
+          </Link>
+        </div>
+
+        {receberAberto && vendasAbertas.length > 0 ? (
+          <div id="formas-de-receber" className={cn(m.bloco, "flex flex-col gap-2")}>
+            <p className="text-sm font-semibold">Como o cliente vai pagar?</p>
+            <div className="grid gap-2 sm:grid-cols-3">
+              <button type="button" onClick={() => setDialogo("todas")} className={m.botaoPrincipal}>
+                <CheckCircle2 aria-hidden="true" />
+                Quitar tudo
+              </button>
+              <button
+                type="button"
+                disabled={selecionadas.size === 0}
+                onClick={() => setDialogo("selecionadas")}
+                className={m.botao}
+              >
+                <CheckSquare aria-hidden="true" />
+                Quitar as marcadas
+              </button>
+              <button type="button" onClick={() => setDialogo("parcial")} className={m.botao}>
+                <Wallet aria-hidden="true" />
+                Quitar um valor
+              </button>
+            </div>
+            {selecionadas.size === 0 ? (
+              <p className="text-muted-foreground text-[0.8125rem]">
+                Para quitar só algumas vendas, marque as caixinhas da lista abaixo.
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        <h2 className={m.secao}>
+          Vendas em aberto{vendasAbertas.length > 0 ? ` · ${vendasAbertas.length}` : ""}
+        </h2>
+        {vendasAbertas.length === 0 ? (
+          <div className={m.bloco}>
+            <Vazio Icone={CheckCircle2}>
+              Este cliente não tem vendas em aberto.
+              {totalPagas > 0
+                ? ` Já quitou ${totalPagas === 1 ? "1 venda" : `${totalPagas} vendas`}.`
+                : ""}
+            </Vazio>
+          </div>
+        ) : (
+          <>
+            <ul className={m.lista}>
+              {vendasAbertas.map((v) => {
+                const restante = v.valor_total - v.valor_pago;
+                const vencida = v.data_vencimento !== null && v.data_vencimento < hoje;
+                return (
+                  <li key={v.id} className="flex items-center gap-3 py-1 pr-2 pl-4">
+                    <input
+                      type="checkbox"
+                      id={`venda-${v.id}`}
+                      checked={selecionadas.has(v.id)}
+                      onChange={() => alternarSelecao(v.id)}
+                      aria-label={`Selecionar venda de ${formatDataBR(v.data_compra)} no valor de ${formatBRL(restante)}`}
+                      className="accent-primary size-5 shrink-0 cursor-pointer"
+                    />
+                    <label
+                      htmlFor={`venda-${v.id}`}
+                      className="flex min-h-14 min-w-0 flex-1 cursor-pointer flex-col justify-center py-1.5"
+                    >
+                      <span className="flex flex-wrap items-center gap-1.5 font-semibold">
+                        {formatDataBR(v.data_compra)}
+                        <VendaOrigemBadge origem={v.origem} />
+                      </span>
+                      <span className={cn(m.itemSub, vencida ? "text-tom-perigo" : undefined)}>
+                        {v.data_vencimento
+                          ? `${vencida ? "venceu em" : "vence em"} ${formatDataBR(v.data_vencimento)}`
+                          : "sem vencimento"}
+                        {v.status === "PARCIAL" ? ` · de ${formatBRL(v.valor_total)}` : ""}
+                      </span>
+                    </label>
+                    <span className="flex shrink-0 flex-col items-end gap-1">
+                      <span className={m.valor}>{formatBRL(restante)}</span>
+                      {vencida ? (
+                        <Etiqueta tom="perigo">Atrasada</Etiqueta>
+                      ) : v.status === "PARCIAL" ? (
+                        <Etiqueta tom="aviso">Paga em parte</Etiqueta>
+                      ) : (
+                        <Etiqueta tom="info">Em aberto</Etiqueta>
+                      )}
+                    </span>
+                    <Link
+                      href={`/vendas/${v.id}`}
+                      aria-label={`Detalhar venda de ${formatDataBR(v.data_compra)}`}
+                      className="text-muted-foreground hover:text-foreground hover:bg-muted inline-flex size-11 shrink-0 items-center justify-center rounded-[0.75rem]"
+                    >
+                      <ChevronRight aria-hidden="true" className="size-5" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="text-muted-foreground text-sm">
+              {totalPagas > 0
+                ? `${totalPagas === 1 ? "1 venda já quitada" : `${totalPagas} vendas já quitadas`}.`
+                : null}
+            </p>
+          </>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2">
+          <div className="flex flex-wrap gap-1">
+            <Link href={`/clientes/${cliente.id}/editar`} className={m.botaoDiscreto}>
+              <Pencil aria-hidden="true" />
+              Editar cliente
+            </Link>
+            <Link href={`/clientes/${cliente.id}/historico`} className={m.botaoDiscreto}>
+              <History aria-hidden="true" />
+              Ver histórico
+            </Link>
+          </div>
+          <button
+            type="button"
+            onClick={() => setDialogo("excluir")}
+            className={cn(m.botaoDiscreto, "text-tom-perigo hover:bg-tom-perigo-fundo")}
+          >
+            <Trash2 aria-hidden="true" />
+            Excluir cliente
+          </button>
+        </div>
+
+        {dialogos}
+      </section>
+    );
   }
 
   return (
@@ -528,179 +959,7 @@ export function ClienteDetalheClient({
         Voltar
       </Link>
 
-      {/* ── DIÁLOGOS ────────────────────────────────────────────────── */}
-      <ConfirmDialog
-        open={dialogo === "todas"}
-        onClose={fecharDialogo}
-        title="Quitar todas as vendas"
-        description={
-          vendasAbertas.length === 1 ? (
-            <>
-              A venda em aberto de{" "}
-              <strong className="text-foreground">{nomeCompleto}</strong>, no
-              valor de{" "}
-              <strong className="text-foreground">{formatBRL(saldo)}</strong>,
-              será marcada como paga.
-            </>
-          ) : (
-            <>
-              As {vendasAbertas.length} vendas em aberto de{" "}
-              <strong className="text-foreground">{nomeCompleto}</strong>,
-              somando{" "}
-              <strong className="text-foreground">{formatBRL(saldo)}</strong>,
-              serão marcadas como pagas.
-            </>
-          )
-        }
-        confirmLabel="Confirmar pagamento"
-        onConfirm={quitarTodas}
-        pending={pending}
-      >
-        <FormatoEscolha
-          valor={formatoQuitacao}
-          onChange={setFormatoQuitacao}
-          disabled={pending}
-        />
-      </ConfirmDialog>
-
-      <ConfirmDialog
-        open={dialogo === "selecionadas"}
-        onClose={fecharDialogo}
-        title="Quitar vendas selecionadas"
-        description={
-          valorSelecionadas.trim() ? (
-            <>
-              O valor informado abate primeiro a mais antiga entre as{" "}
-              {selecionadas.size === 1
-                ? "venda selecionada"
-                : `${selecionadas.size} vendas selecionadas`}
-              . Total selecionado:{" "}
-              <strong className="text-foreground">
-                {formatBRL(somaSelecionadas)}
-              </strong>
-              .
-            </>
-          ) : selecionadas.size === 1 ? (
-            <>
-              A venda selecionada, no valor de{" "}
-              <strong className="text-foreground">
-                {formatBRL(somaSelecionadas)}
-              </strong>
-              , será marcada como paga.
-            </>
-          ) : (
-            <>
-              As {selecionadas.size} vendas selecionadas, somando{" "}
-              <strong className="text-foreground">
-                {formatBRL(somaSelecionadas)}
-              </strong>
-              , serão marcadas como pagas.
-            </>
-          )
-        }
-        confirmLabel="Confirmar pagamento"
-        onConfirm={quitarSelecionadas}
-        pending={pending}
-      >
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="valor-selecionadas" className="text-base">
-              Valor a pagar (opcional)
-            </Label>
-            <Input
-              id="valor-selecionadas"
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="R$ 0,00"
-              value={valorSelecionadas}
-              onChange={(e) => setValorSelecionadas(maskBRL(e.target.value))}
-              onFocus={(e) => e.target.select()}
-              className="minimal:max-sm:h-11 minimal:max-sm:text-sm h-12 text-base"
-            />
-            <p className="text-muted-foreground text-sm">
-              Deixe em branco para quitar as selecionadas por inteiro. Ou
-              informe um valor menor para abater da mais antiga primeiro.
-            </p>
-          </div>
-          <FormatoEscolha
-            valor={formatoQuitacao}
-            onChange={setFormatoQuitacao}
-            disabled={pending}
-          />
-        </div>
-      </ConfirmDialog>
-
-      <ConfirmDialog
-        open={dialogo === "parcial"}
-        onClose={fecharDialogo}
-        title="Quitar um valor"
-        description={
-          <>
-            O valor pago abate primeiro as vendas mais antigas de{" "}
-            <strong className="text-foreground">{nomeCompleto}</strong>. Total
-            em aberto:{" "}
-            <strong className="text-foreground">{formatBRL(saldo)}</strong>.
-          </>
-        }
-        confirmLabel="Registrar pagamento"
-        onConfirm={quitarParcial}
-        pending={pending}
-      >
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="valor-parcial" className="text-base">
-              Valor recebido
-            </Label>
-            <Input
-              id="valor-parcial"
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="R$ 0,00"
-              value={valorParcial}
-              onChange={(e) => setValorParcial(maskBRL(e.target.value))}
-              onFocus={(e) => e.target.select()}
-              className="minimal:max-sm:h-11 minimal:max-sm:text-sm h-12 text-base"
-            />
-          </div>
-          <FormatoEscolha
-            valor={formatoQuitacao}
-            onChange={setFormatoQuitacao}
-            disabled={pending}
-          />
-        </div>
-      </ConfirmDialog>
-
-      {emissorNode}
-
-      <ConfirmDialog
-        open={dialogo === "excluir"}
-        onClose={fecharDialogo}
-        title="Excluir cliente"
-        description={
-          <>
-            Tem certeza que deseja excluir{" "}
-            <strong className="text-foreground">{nomeCompleto}</strong>?
-            <br />
-            <span className="text-destructive">
-              Todas as vendas e pagamentos deste cliente serão excluídos
-              permanentemente.
-            </span>
-            {vendasAbertas.some((v) => v.origem === "gaveta") ? (
-              <>
-                <br />
-                <span className="text-muted-foreground">
-                  Há vendas registradas no Gaveta: elas também saem do Gaveta e
-                  o estoque dos itens é devolvido.
-                </span>
-              </>
-            ) : null}
-          </>
-        }
-        confirmLabel="Excluir"
-        confirmVariant="destructive"
-        onConfirm={excluir}
-        pending={pending}
-      />
+      {dialogos}
     </section>
   );
 }

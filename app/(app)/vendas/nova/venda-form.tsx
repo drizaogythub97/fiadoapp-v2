@@ -202,7 +202,8 @@ export function VendaForm({
 
   return (
     <form
-      className="minimal:max-sm:gap-5 flex flex-col gap-8"
+      // Moderno: cada parte num cartão branco, como a folha do protótipo.
+      className="minimal:max-sm:gap-5 moderno:max-w-3xl moderno:gap-3 moderno:max-sm:gap-3 flex flex-col gap-8"
       onSubmit={(e) => {
         e.preventDefault();
         salvar();
@@ -218,8 +219,8 @@ export function VendaForm({
       ) : null}
 
       {/* ── CLIENTE ─────────────────────────────────────────────────── */}
-      <section className="flex flex-col gap-4">
-        <h2 className="minimal:max-sm:text-lg text-xl font-semibold tracking-tight">Cliente</h2>
+      <section className="moderno:gap-3 moderno:rounded-2xl moderno:bg-card moderno:p-4 moderno:ring-1 moderno:ring-border flex flex-col gap-4">
+        <h2 className="minimal:max-sm:text-lg moderno:text-[1.0625rem] moderno:font-bold text-xl font-semibold tracking-tight">Cliente</h2>
 
         {clienteSel ? (
           <div className="ring-foreground/10 bg-card flex flex-wrap items-center justify-between gap-3 rounded-xl p-4 ring-1">
@@ -323,7 +324,7 @@ export function VendaForm({
 
             <div className="grid max-w-xl gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-2">
-                <Label htmlFor="novo-nome" className="text-base">
+                <Label htmlFor="novo-nome" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
                   Nome <span aria-hidden="true">*</span>
                 </Label>
                 <Input
@@ -335,7 +336,7 @@ export function VendaForm({
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="novo-sobrenome" className="text-base">
+                <Label htmlFor="novo-sobrenome" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
                   Sobrenome
                 </Label>
                 <Input
@@ -347,7 +348,7 @@ export function VendaForm({
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="nova-referencia" className="text-base">
+                <Label htmlFor="nova-referencia" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
                   Referência
                 </Label>
                 <Input
@@ -359,7 +360,7 @@ export function VendaForm({
                 />
               </div>
               <div className="flex flex-col gap-2">
-                <Label htmlFor="novo-telefone" className="text-base">
+                <Label htmlFor="novo-telefone" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
                   Telefone
                 </Label>
                 <Input
@@ -378,11 +379,11 @@ export function VendaForm({
       </section>
 
       {/* ── DATAS ───────────────────────────────────────────────────── */}
-      <section className="flex flex-col gap-4">
-        <h2 className="minimal:max-sm:text-lg text-xl font-semibold tracking-tight">Datas</h2>
+      <section className="moderno:gap-3 moderno:rounded-2xl moderno:bg-card moderno:p-4 moderno:ring-1 moderno:ring-border flex flex-col gap-4">
+        <h2 className="minimal:max-sm:text-lg moderno:text-[1.0625rem] moderno:font-bold text-xl font-semibold tracking-tight">Datas</h2>
         <div className="grid max-w-xl gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <Label htmlFor="data-compra" className="text-base">
+            <Label htmlFor="data-compra" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
               Data da compra <span aria-hidden="true">*</span>
             </Label>
             <Input
@@ -395,7 +396,7 @@ export function VendaForm({
             />
           </div>
           <div className="flex flex-col gap-2">
-            <Label htmlFor="data-vencimento" className="text-base">
+            <Label htmlFor="data-vencimento" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
               Data de vencimento
             </Label>
             <Input
@@ -414,21 +415,25 @@ export function VendaForm({
       </section>
 
       {/* ── PRODUTOS ────────────────────────────────────────────────── */}
-      <section className="flex flex-col gap-4">
-        <h2 className="minimal:max-sm:text-lg text-xl font-semibold tracking-tight">Produtos</h2>
+      <section className="moderno:gap-3 moderno:rounded-2xl moderno:bg-card moderno:p-4 moderno:ring-1 moderno:ring-border flex flex-col gap-4">
+        <h2 className="minimal:max-sm:text-lg moderno:text-[1.0625rem] moderno:font-bold text-xl font-semibold tracking-tight">
+          {/* O protótipo do Moderno chama a parte de "O que levou"; os outros modos seguem com "Produtos". */}
+          <span className="moderno:hidden">Produtos</span>
+          <span className="moderno:inline hidden">O que levou</span>
+        </h2>
 
         <ul className="flex flex-col gap-3">
           {itens.map((item, idx) => (
             <li
               key={item.key}
-              className="ring-foreground/10 bg-card rounded-xl p-4 ring-1"
+              className="ring-foreground/10 bg-card moderno:bg-transparent moderno:p-0 moderno:ring-0 rounded-xl p-4 ring-1"
             >
               {/* Mobile: grid com spans fixos (linha 1 = Qtd+Descrição,
                   linha 2 = Valor+remover) — flex-wrap quebrava conforme a
                   largura intrínseca dos inputs. Desktop: flex como antes. */}
               <div className="grid grid-cols-6 items-end gap-3 sm:flex sm:flex-wrap">
                 <div className="col-span-2 flex flex-col gap-2 sm:w-24">
-                  <Label htmlFor={`item-${item.key}-qtd`} className="text-base">
+                  <Label htmlFor={`item-${item.key}-qtd`} className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
                     Qtd <span aria-hidden="true">*</span>
                   </Label>
                   <Input
@@ -456,7 +461,7 @@ export function VendaForm({
                 <div className="col-span-4 flex min-w-0 flex-col gap-2 sm:w-36">
                   <Label
                     htmlFor={`item-${item.key}-valor`}
-                    className="text-base"
+                    className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base"
                   >
                     Valor unit. <span aria-hidden="true">*</span>
                   </Label>
@@ -512,10 +517,10 @@ export function VendaForm({
 
         <p
           aria-live="polite"
-          className="bg-primary/10 text-foreground rounded-xl px-4 py-3 text-lg font-semibold"
+          className="bg-primary/10 text-foreground moderno:bg-transparent moderno:px-0 moderno:py-1 moderno:text-right moderno:text-[0.9375rem] moderno:font-semibold rounded-xl px-4 py-3 text-lg font-semibold"
         >
           Total geral:{" "}
-          <span className="text-primary">{formatBRL(totalGeral)}</span>
+          <span className="text-primary moderno:font-dados moderno:text-foreground moderno:text-xl moderno:font-bold moderno:tabular-nums">{formatBRL(totalGeral)}</span>
         </p>
 
         {alertaLimite ? (
@@ -537,8 +542,8 @@ export function VendaForm({
       </section>
 
       {/* ── OBSERVAÇÃO ──────────────────────────────────────────────── */}
-      <section className="flex max-w-xl flex-col gap-2">
-        <Label htmlFor="observacao" className="text-base">
+      <section className="moderno:gap-3 moderno:rounded-2xl moderno:bg-card moderno:p-4 moderno:ring-1 moderno:ring-border moderno:max-w-none flex max-w-xl flex-col gap-2">
+        <Label htmlFor="observacao" className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
           Observação{" "}
           <span className="text-muted-foreground font-normal">(opcional)</span>
         </Label>
@@ -602,7 +607,7 @@ function CampoDescricao({
 
   return (
     <div className="relative col-span-4 flex min-w-0 flex-col gap-2 sm:min-w-48 sm:flex-1">
-      <Label htmlFor={id} className="text-base">
+      <Label htmlFor={id} className="moderno:text-sm moderno:font-semibold moderno:text-muted-foreground text-base">
         Descrição <span aria-hidden="true">*</span>
       </Label>
       <Input
